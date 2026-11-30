@@ -1,53 +1,51 @@
 @extends('layout')
 
-@section('title', 'Journals')
-
-<!-- this is journal page -->
+@section('title', 'Our Journals')
 
 @section('content')
-<div class="container">
-    <div class="row journal-list">
-        @foreach($allJournals as $data)
-        <div class="col-lg-6  d-flex justify-content-center">
-            <div class="card float-right">
-                <div class="row">
-                    <div class="col-4">
-                        <img class="d-block w-100" src="{{url('assets/journals/img/'.$data->photo)}}" alt="">
-                    </div>
-                    <div class="col-8">
-                        <div class="card-block">
-                            <div class="card-title journal-card-name">
-                                {{$data->j_name}}
-                            </div>
-                            <div class="card-text">
-                                <span>Abbr. Title:</span> <strong> {{$data->abbr_title}}</strong>
-                                <br>
-                                <span>ISSN(Online):</span> <strong>  {{$data->issn}} </strong> 
-                                <br>
-                                <span>Publisher:</span>  <strong>  {{$data->publisher}} </strong> 
-                                <br>
-                                <span>Frequency:</span>  <strong>  {{$data->frequency}}  </strong> 
-                                <br>
-                                <span>Country of origin:</span>  <strong> {{$data->country_of_origin}} </strong> 
-                                <br>
-                                <span>Chief Editor:</span>  <strong>  {{$data->chief_editor}} </strong> 
-                                <br>
-                                <span>Language:</span>  <strong> {{$data->language}} </strong> 
-                            </div>
-                            <br>
-                            <div class="row justify-content-end">
-                                <a href="{{ url('/journal-details/'.$data->slug) }}" class="col-2 btn btn-primary effect01">Read more</a>
+
+    <section class="grs-page-banner">
+        <div class="container">
+            <h1>Our Journals</h1>
+            <p>Peer-reviewed, open access journals for the global research community</p>
+            <div class="grs-gold-rule"></div>
+        </div>
+    </section>
+
+    <section class="grs-section">
+        <div class="container">
+            <div class="row g-4">
+                @forelse ($allJournals as $data)
+                    <div class="col-lg-6">
+                        <div class="grs-journal-card">
+                            <span class="grs-book"><img src="{{ url('assets/journals/img/' . $data->photo) }}" alt="{{ $data->j_name }} cover" style="width:130px;height:175px"></span>
+                            <div class="grs-jc-body">
+                                <h3>{{ $data->j_name }}</h3>
+                                <table class="grs-glance" style="font-size:.88rem">
+                                    <tbody>
+                                        @foreach ([
+                                            'Abbr. Title' => $data->abbr_title,
+                                            'ISSN (Online)' => $data->issn,
+                                            'Frequency' => $data->frequency,
+                                            'Chief Editor' => $data->chief_editor,
+                                            'Language' => $data->language,
+                                            'Country' => $data->country_of_origin,
+                                        ] as $label => $value)
+                                            @if ($value)
+                                                <tr><th style="padding:.3rem .25rem">{{ $label }}</th><td style="padding:.3rem .25rem">{{ $value }}</td></tr>
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                                <a href="{{ url('journal-details/' . $data->slug) }}" class="grs-btn grs-btn-navy grs-btn-sm mt-3 align-self-end">View Journal <i class="bi bi-arrow-right"></i></a>
                             </div>
                         </div>
                     </div>
-                </div>
+                @empty
+                    <p class="text-muted text-center">No journals available.</p>
+                @endforelse
             </div>
         </div>
-        @endforeach
-    </div>
-</div>
-
-<br>
-<br>
+    </section>
 
 @endsection

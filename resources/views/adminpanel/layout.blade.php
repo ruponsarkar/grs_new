@@ -4,285 +4,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   @yield('meta')
-  <title>@yield('title')</title>
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="{{url('admin/assets/plugins/fontawesome-free/css/all.min.css')}}">
-  <!-- Ionicons -->
-  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css')}}">
-  <!-- Theme style -->
-  <link rel="stylesheet" href="{{url('admin/assets/css/admin.css')}}">
-  <!-- Bootstrap -->
-  <link rel="stylesheet" href="{{url('admin/assets/plugins/bootstrap-5.1/css/bootstrap.min.css')}}">
-  <!-- overlayScrollbars -->
-  <link rel="stylesheet" href="{{url('admin/assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css')}}">
-  <!-- custom css -->
-  <link rel="stylesheet" href="{{url('admin/assets/css/custom.css')}}">
-  <!-- DataTables -->
-  <!-- <link rel="stylesheet" href="admin/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css"> -->
-  <link rel="stylesheet" href="{{url('admin/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css')}}">
+  <title>@yield('title') | GRS Admin</title>
+  <link href="{{ url('assets/img/favicon.png') }}" rel="icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url('admin/assets/plugins/fontawesome-free/css/all.min.css') }}">
+  <link rel="stylesheet" href="{{ url('admin/assets/plugins/bootstrap-5.1/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url('admin/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') }}">
+  <link rel="stylesheet" href="{{ url('admin/assets/css/grs-admin.css') }}">
+  @stack('styles')
 </head>
 
-<body class="hold-transition sidebar-mini layout-fixed">
-  <div class="wrapper">
+@php
+  $navGroups = [
+    'Overview' => [
+      ['Dashboard', 'fa-th-large', 'admin_index', ['admin_index']],
+    ],
+    'Submissions' => [
+      ['Manuscripts', 'fa-file-alt', 'all-manuscript', ['all-manuscript', 'viewer/*'], $adminNewManuscripts ?? 0],
+      ['Editor Requests', 'fa-user-plus', 'receive-editors', ['receive-editors']],
+      ['Reviewer Requests', 'fa-user-check', 'receive-reviewers', ['receive-reviewers']],
+    ],
+    'Publishing' => [
+      ['Journals', 'fa-book', 'Checkjournals', ['Checkjournals', 'update-journals/*', 'impact/*', 'certificate/*']],
+      ['Add Journal', 'fa-plus-circle', 'journalForm', ['journalForm']],
+      ['Volumes & Issues', 'fa-layer-group', 'add-volume', ['add-volume', 'add-issues/*', 'add-article/*', 'update-article/*']],
+      ['Editorial Board', 'fa-users', 'addEditors', ['addEditors', 'edit_editor/*']],
+      ['Indexing', 'fa-chart-bar', 'indexing', ['indexing', 'indexingList/*']],
+    ],
+    'Website' => [
+      ['Pages', 'fa-file-signature', 'setPages', ['setPages', 'addpages/*']],
+      ['Site Settings', 'fa-sliders-h', 'site-settings', ['site-settings']],
+    ],
+  ];
+@endphp
 
-    <!-- Navbar -->
-    <nav class="main-header navbar navbar-expand navbar-white navbar-light nav-clr">
-      <!-- Left navbar links -->
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link" data-widget="pushmenu" data-enable-remember="true" href="#" role="button"><i class="feather icon-maximize"></i></a>
-        </li>
-        <li class="nav-item my-auto f-w-800">
-          @yield('breadcrumb')
-        </li>
-      </ul>
-      <!-- Right navbar links -->
-      <ul class="navbar-nav ms-auto">
-        <!-- Navbar Search -->
-        <li class="nav-item">
-          <a class="nav-link" href="logout">
-            <i class="fas fa-sign-out-alt"></i> Logout
+<body class="ga-body">
+  <aside class="ga-sidebar" id="gaSidebar">
+    <a href="{{ url('admin_index') }}" class="ga-brand">
+      <img src="{{ url('assets/homeAssets/' . $logo) }}" alt="GRS">
+      <div><strong>GRS Publisher</strong><small>Admin Panel</small></div>
+    </a>
+    <nav class="ga-nav">
+      @foreach ($navGroups as $group => $items)
+        <div class="ga-nav-label">{{ $group }}</div>
+        @foreach ($items as $item)
+          <a href="{{ url($item[2]) }}" class="{{ request()->is(...$item[3]) ? 'active' : '' }}">
+            <i class="fas {{ $item[1] }}"></i> {{ $item[0] }}
+            @if (!empty($item[4]))
+              <span class="ga-badge" title="New, not yet reviewed">{{ $item[4] }}</span>
+            @endif
           </a>
-        </li>
-        <!-- <li class="nav-item">
-        <a class="nav-link" data-widget="navbar-search" href="#" role="button">
-          <i class="feather icon-settings"></i>
-        </a>
-      </li> -->
-      </ul>
-
-
+        @endforeach
+      @endforeach
+      <div class="ga-nav-label">Account</div>
+      <a href="{{ url('/') }}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> View Website</a>
+      <a href="{{ url('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
     </nav>
-    <!-- /.navbar -->
+    <div class="ga-sidebar-foot">&copy; {{ date('Y') }} GRS Publisher</div>
+  </aside>
+  <div class="ga-backdrop" id="gaBackdrop"></div>
 
-    <!-- Main Sidebar Container -->
-    <aside class="main-sidebar sidebar-dark-gray elevation-4 ">
-      <!-- Brand Logo -->
+  <div class="ga-main">
+    <header class="ga-topbar">
+      <button class="ga-toggle" id="gaToggle" type="button" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <div>
+        <div class="ga-crumb">Admin &rsaquo; @yield('breadcrumb', 'Dashboard')</div>
+        <h1>@yield('breadcrumb', 'Dashboard')</h1>
+      </div>
+      <div class="ga-top-actions">
+        <a href="{{ url('manuscript') }}" target="_blank" class="ga-icon-btn ga-hide-sm"><i class="fas fa-paper-plane"></i> Submission form</a>
+        <a href="{{ url('/') }}" target="_blank" class="ga-icon-btn ga-hide-sm"><i class="fas fa-globe"></i> Website</a>
+        @if (!empty($adminUser))
+          <span class="ga-icon-btn" title="Signed in"><i class="fas fa-user-circle"></i> <span class="ga-hide-sm">{{ $adminUser }}</span></span>
+        @endif
+        <a href="{{ url('logout') }}" class="ga-icon-btn" title="Logout"><i class="fas fa-sign-out-alt"></i></a>
+      </div>
+    </header>
 
-      <!-- Sidebar -->
-      <div class="sidebar">
-        <!-- Sidebar user panel (optional) -->
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-          <div class="image">
-            <img src="{{url('admin/assets/img/avatar5.png')}}" class="img-circle elevation-2" alt="User Image">
-          </div>
-          <div class="info">
-            <a href="{{URL('admin_index')}}" class="d-block text-decoration-none">GRS</a>
-          </div>
+    <main class="ga-content">
+      @if (session()->has('message'))
+        <div class="ga-flash ga-flash-ok" role="status">
+          <i class="fas fa-check-circle"></i>
+          <div>{{ session()->get('message') }}</div>
+          <button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button>
         </div>
-
-        <!-- Sidebar Menu -->
-        <nav class="mt-2">
-          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-            <!-- Add icons to the links using the .nav-icon class
-               with font-awesome or any other icon font library -->
-            <li class="nav-item">
-              <a href="{{URL('admin_index')}}" class="nav-link  {{ request()->is('admin_index') ? 'active' : ''}}">
-                <i class="nav-icon fas fa-home"></i>
-                <p>
-                  Dashboard
-                </p>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="{{URL('all-manuscript')}}" class="nav-link {{ request()->is('all-manuscript') ? 'active' : ''}}">
-                <i class=" nav-icon fas fa-book-open"></i>
-                <p>
-                  All Manuscript
-                </p>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="{{URL('receive-editors')}}" class="nav-link {{ request()->is('receive-editors') ? 'active' : ''}}">
-                <i class="nav-icon fas fa-user-plus"></i>
-                <p>
-                  Editor Request
-                </p>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="{{URL('receive-reviewers')}}" class="nav-link {{ request()->is('receive-reviewers') ? 'active' : ''}}">
-            <i class="nav-icon fas fa-chalkboard-teacher"></i>
-            <p>
-              Reviewer Request
-            </p>
-            </a>
-            </li>
-
-            {{-- <li class="nav-item">
-              <a href="{{URL('add-conference')}}" class="nav-link {{ request()->is('receive-reviewers') ? 'active' : ''}}">
-                <i class="nav-icon fas fa-chalkboard-teacher"></i>
-                <p>
-                  Conference Pro.
-                </p>
-              </a>
-            </li> --}}
-
-            <li class="nav-item has-treeview {{ request()->is('journalForm') ? 'menu-is-opening menu-open' : ''}}">
-              <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-book-reader"></i>
-                <p>
-                  Journals
-                  <i class="fas fa-angle-left right"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
-                  <a href="{{URL('journalForm')}}" class="nav-link {{ request()->is('journalForm') ? 'active' : ''}}">
-                    <p class="p-4"><i class="fas fa-arrow-right"></i> Add Journals</p>
-                  </a>
-                </li>
-                {{-- <li class="nav-item">
-                  <a href="#" class="nav-link">
-                    <p class="p-4"><i class="fas fa-arrow-right"></i> Update Journals</p>
-                  </a>
-                </li> --}}
-              </ul>
-            </li>
-            <li class="nav-item has-treeview {{ request()->is('addEditors') ? 'menu-is-opening menu-open' : ''}}">
-              <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-users"></i>
-                <p>
-                  Editors
-                  <i class="fas fa-angle-left right"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
-                  <a href="{{URL('addEditors')}}" class="nav-link {{ request()->is('addEditors') ? 'active' : ''}}">
-                    <p class="p-4"><i class="fas fa-arrow-right"></i> Add Editors</p>
-                  </a>
-                </li>
-              </ul>
-            </li>
-            <li class="nav-item has-treeview {{ request()->is('add-volume') ? 'menu-is-opening menu-open' : ''}}">
-              <a href="#" class="nav-link">
-                <i class="nav-icon fas fa-swatchbook"></i>
-                <p>
-                  Volume
-                  <i class="fas fa-angle-left right"></i>
-                </p>
-              </a>
-              <ul class="nav nav-treeview">
-                <li class="nav-item">
-                  <a href="{{URL('add-volume')}}" class="nav-link {{ request()->is('add-volume') ? 'active' : ''}}">
-                    <p class="p-4"><i class="fas fa-arrow-right"></i> Add Volume</p>
-                  </a>
-                </li>
-              </ul>
-            </li>
-            {{-- <li class="nav-item">
-              <a href="{{URL('home-article')}}" class="nav-link {{ request()->is('home-article') ? 'active' : ''}}">
-            <i class="nav-icon far fa-calendar-alt"></i>
-            <p>
-              Home page Article
-            </p>
-            </a>
-            </li> --}}
-            <li class="nav-item">
-              <a href="{{URL('indexing')}}" class="nav-link {{ request()->is('indexing') ? 'active' : ''}}">
-                <i class="nav-icon fas fa-calendar-alt"></i>
-                {{-- <i class="fa fa-newspaper-o" aria-hidden="true"></i> --}}
-                <p>
-                  Indexing
-                </p>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="{{URL('setPages')}}" class="nav-link {{ request()->is('setPages') ? 'active' : ''}}">
-                <i class="nav-icon fas fa-book"></i>
-                <p>
-                  Pages
-                </p>
-              </a>
-            </li>
+      @endif
+      @if ($errors->any())
+        <div class="ga-flash ga-flash-err" role="alert">
+          <i class="fas fa-exclamation-triangle"></i>
+          <ul>
+            @foreach ($errors->all() as $e)
+              <li>{{ $e }}</li>
+            @endforeach
           </ul>
-        </nav>
-        <!-- /.sidebar-menu -->
-      </div>
-      <!-- /.sidebar -->
-    </aside>
-
-    <!-- Content Wrapper. Contains page content -->
-    <div class="content-wrapper">
-      @if(session()->has('message'))
-      <div class="alert alert-success">
-        {{ session()->get('message') }}
-      </div>
+          <button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.remove()"></button>
+        </div>
       @endif
 
-      <div class="error_msg">
-        <ul>
-          @foreach($errors->all() as $e)
-          <li class="alert alert-danger">{{ $e }}</li>
-          @endforeach
-        </ul>
-      </div>
-
-
-
       @yield('content')
+    </main>
 
-
-
-    </div>
-    <!-- /.content-wrapper -->
-    <footer class="main-footer">
-      <strong>Copyright <a href="https://pageuptechnologies.com">PageUpTechnologies</a>.</strong>
-      All rights reserved.
-      <div class="float-right d-none d-sm-inline-block">
-        <b>Version</b> 1.3.0
-      </div>
-    </footer>
-
-    <!-- Control Sidebar -->
-    <aside class="control-sidebar control-sidebar-dark">
-      <!-- Control sidebar content goes here -->
-    </aside>
-    <!-- /.control-sidebar -->
+    <footer class="ga-footer">GRS Publisher Admin &middot; {{ date('Y') }}</footer>
   </div>
-  <!-- ./wrapper -->
 
-  <!-- jQuery -->
-  <script src="{{url('admin/assets/plugins/jquery/jquery.min.js')}}"></script>
-  <!-- Bootstrap 4 -->
+  <script src="{{ url('admin/assets/plugins/jquery/jquery.min.js') }}"></script>
   <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js" integrity="sha384-W8fXfP3gkOKtndU4JGtKDvXbO53Wy8SZCQHczT5FMiiqmQfUpWbYdTil/SxwZgAN" crossorigin="anonymous"></script>
-  <script src="{{url('admin/assets/plugins/bootstrap-5.1/js/bootstrap.min.js')}}"></script>
-  <!-- overlayScrollbars -->
-  <script src="{{url('admin/assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js')}}"></script>
-  <!-- Admin App -->
-  <script src="{{url('admin/assets/js/admin.min.js')}}"></script>
-
-  <!-- DataTables -->
-  <script src="{{url('admin/assets/plugins/datatables/jquery.dataTables.min.js')}}"></script>
-  <script src="{{url('admin/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js')}}"></script>
-  <script src="{{url('admin/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js')}}"></script>
-  <script src="{{url('admin/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js')}}"></script>
+  <script src="{{ url('admin/assets/plugins/bootstrap-5.1/js/bootstrap.min.js') }}"></script>
+  <script src="{{ url('admin/assets/plugins/datatables/jquery.dataTables.min.js') }}"></script>
+  <script src="{{ url('admin/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+  <script src="{{ url('admin/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js') }}"></script>
+  <script src="{{ url('admin/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') }}"></script>
 
   <script>
-    $(function() {
-      $('#example2').DataTable({
-        "paging": true,
-        "lengthChange": false,
-        "searching": false,
-        "ordering": true,
-        "info": true,
-        "autoWidth": false,
-        "responsive": true,
+    // Mobile sidebar
+    (function () {
+      var body = document.body;
+      document.getElementById('gaToggle').addEventListener('click', function () { body.classList.toggle('ga-sidebar-open'); });
+      document.getElementById('gaBackdrop').addEventListener('click', function () { body.classList.remove('ga-sidebar-open'); });
+    })();
+
+    // Legacy table used on several pages
+    $(function () {
+      if ($('#example2').length) {
+        $('#example2').DataTable({ paging: true, lengthChange: false, searching: true, ordering: true, info: true, autoWidth: false, responsive: true });
+      }
+    });
+
+    // Confirm before delete links
+    document.querySelectorAll('.confirmation').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        if (!confirm('Are you sure you want to delete this?')) e.preventDefault();
       });
     });
   </script>
-  <script type="text/javascript">
-    var elems = document.getElementsByClassName('confirmation');
-    var confirmIt = function(e) {
-      if (!confirm('Are you sure you want to Delete?')) e.preventDefault();
-    };
-    for (var i = 0, l = elems.length; i < l; i++) {
-      elems[i].addEventListener('click', confirmIt, false);
-    }
-  </script>
   @yield('script2')
+  @stack('scripts')
 </body>
 
 </html>

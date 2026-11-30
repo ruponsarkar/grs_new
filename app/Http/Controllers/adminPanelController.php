@@ -32,10 +32,75 @@ class adminPanelController extends Controller
     function adminIndex()
     {
         $HomeAssets = home_asset::where('active', 1)->first();
-        $countJournal = journal::count('j_id');
-        $countArticle = articles::where('status', 1)->count('id');
-        $countDownload = articles::sum('count');
-        return view('adminpanel.index', ['HomeAssets' => $HomeAssets, 'countJournal' => $countJournal, 'countArticle' => $countArticle, 'countDownload' => $countDownload]);
+
+        $stats = [
+            'journals'   => journal::count('j_id'),
+            'articles'   => articles::where('status', 1)->count('id'),
+            'downloads'  => (int) articles::sum('count'),
+            'visitors'   => (int) DB::table('visitors')->sum('count'),
+            'manuscripts'=> manuscripts::count(),
+            'editors'    => editor::count(),
+            'reviewers'  => reviewer::count(),
+            'volumes'    => volumes::count(),
+        ];
+
+        // Manuscripts by status (null = not yet reviewed)
+        $byStatus = manuscripts::select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
+        $manuscriptStatus = [
+            'New'       => (int) ($byStatus[''] ?? 0),
+            'Draft'     => (int) ($byStatus[1] ?? 0),
+            'Accepted'  => (int) ($byStatus[0] ?? 0),
+            'Published' => (int) ($byStatus[2] ?? 0),
+            'Rejected'  => (int) ($byStatus[3] ?? 0),
+        ];
+
+        $recentManuscripts = manuscripts::orderBy('m_id', 'DESC')->limit(6)->get();
+
+        // Published articles per journal
+        $journalStats = DB::table('journals')
+            ->leftJoin('volume', 'volume.j_id', '=', 'journals.j_id')
+            ->leftJoin('article', function ($join) {
+                $join->on('article.v_id', '=', 'volume.id')->where('article.status', 1);
+            })
+            ->select('journals.j_id', 'journals.j_name', 'journals.slug', 'journals.active',
+                DB::raw('count(distinct volume.id) as volumes'),
+                DB::raw('count(article.id) as articles'),
+                DB::raw('coalesce(sum(article.count), 0) as downloads'))
+            ->groupBy('journals.j_id', 'journals.j_name', 'journals.slug', 'journals.active')
+            ->orderBy('journals.j_name')
+            ->get();
+
+        // Visitors over the last 14 days
+        $visits = [];
+        try {
+            $rows = DB::table('visitors')
+                ->select(DB::raw('DATE(created_at) as day'), DB::raw('SUM(count) as total'))
+                ->where('created_at', '>=', now()->subDays(13)->startOfDay())
+                ->groupBy('day')
+                ->pluck('total', 'day');
+            for ($i = 13; $i >= 0; $i--) {
+                $day = now()->subDays($i)->toDateString();
+                $visits[$day] = (int) ($rows[$day] ?? 0);
+            }
+        } catch (\Throwable $e) {
+            $visits = [];
+        }
+
+        $topArticles = articles::where('status', 1)->orderBy('count', 'DESC')->limit(5)->get(['name', 'slug', 'count']);
+
+        return view('adminpanel.index', [
+            'HomeAssets' => $HomeAssets,
+            'stats' => $stats,
+            'manuscriptStatus' => $manuscriptStatus,
+            'recentManuscripts' => $recentManuscripts,
+            'journalStats' => $journalStats,
+            'visits' => $visits,
+            'topArticles' => $topArticles,
+            // kept for any older view code
+            'countJournal' => $stats['journals'],
+            'countArticle' => $stats['articles'],
+            'countDownload' => $stats['downloads'],
+        ]);
     }
 
     function allManuscript()
@@ -853,21 +918,49 @@ class adminPanelController extends Controller
 
     }
 
+    /**
+     * Editable content pages: type => [admin label, public URL path].
+     * The public site reads the latest row for each type from the `pages` table.
+     */
+    public static function pageTypes()
+    {
+        return [
+            'about'   => ['About Us', 'about'],
+            'contact' => ['Contact Us', 'contactUs'],
+            'author'  => ['Author Guidelines', 'authorGuidlines'],
+            'editor'  => ['Editor Guidelines', 'editorsGuidlines'],
+            'reviewer'=> ['Reviewer Guidelines', 'reviewersGuidlines'],
+            'PeerReviewPolicy' => ['Peer Review Policy', 'PeerReviewPolicy'],
+            'OpenAccessPolicy' => ['Open Access Policy', 'OpenAccessPolicy'],
+            'ProcessingFee'    => ['Publication Fee', 'ProcessingFee'],
+            'PrivacyPolicy'    => ['Privacy Policy', 'PrivacyPolicy'],
+            'PublicationEthicsandMalpracticeStatement' => ['Publication Ethics', 'PublicationEthicsandMalpracticeStatement'],
+            'ManuscriptPreparationGuidelines' => ['Manuscript Preparation', 'ManuscriptPreparationGuidelines'],
+            'APAStyle' => ['APA Style', 'APAStyle'],
+            'Writingagoodresearchpaper' => ['Writing a Good Paper', 'Writingagoodresearchpaper'],
+        ];
+    }
+
     function savePageData(Request $request){
-        
-        $save = DB::table('pages')->insert([
+        $request->validate([
+            'type' => 'required|in:' . implode(',', array_keys(self::pageTypes())),
+            'data' => 'nullable|string',
+        ]);
+
+        // A new row per save keeps the previous versions in the table
+        DB::table('pages')->insert([
             'type'=> $request->type,
             'data'=> $request->data
-
         ]);
-        return redirect()->back()->with('message', 'Updated');
-
+        return redirect('addpages/' . $request->type)->with('message', self::pageTypes()[$request->type][0] . ' page updated.');
     }
 
     function addpages($type){
+        $pages = self::pageTypes();
+        abort_unless(array_key_exists($type, $pages), 404);
 
         $data = DB::table('pages')->where('type', $type)->orderBy('id', 'desc')->first();
-        return view('adminpanel.pages.'.$type, ['type'=> $type, 'data'=> $data]);
+        return view('adminpanel.pages.page-editor', ['type'=> $type, 'data'=> $data, 'pages' => $pages]);
     }
 
 

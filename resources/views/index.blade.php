@@ -1,513 +1,254 @@
-@extends('layout') @section('title', 'Home') @section('content')
-<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+@extends('layout')
+@section('title', 'Home')
+@php $S = \App\Support\SiteSettings::class; @endphp
+@section('content')
 
-<style>
-    #result {
-        display: flex;
-        gap: 12px;
-        flex-direction: row;
-        width: 100%;
-        flex-wrap: wrap;
-    }
-
-    #result .result-field {
-        display: flex;
-        flex-direction: column;
-        width: 46%;
-        padding: 7px 14px;
-    }
-</style>
-<div class="container-fluid ">
-
-    <div class="">
-
-        <div class="row pt-2">
-
-            <div class="col-xl-7">
-                <section id="hero">
-                    <div class="hero-container">
-                        <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
-                            <ol class="carousel-indicators" id="hero-carousel-indicators"></ol>
-                            <div class="carousel-inner" role="listbox">
-
-                                <!-- Slide 1 -->
-                                <div class="carousel-item active" style="background-image: url(assets/img/slide/6.jpg)">
-                                    <div class="carousel-container">
-                                        <div class="carousel-content">
-                                            <h2 class="animate__animated animate__fadeInDown">Welcome to
-                                                <span>GRS Publishers</span>
-                                            </h2>
-                                            <p class="animate__animated animate__fadeInUp">Writing is a solitary
-                                                endeavor,
-                                                being an author is not
-                                            </p>
-                                            <a href=""
-                                                class="btn-get-started animate__animated animate__fadeInUp">Read
-                                                More</a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Slide 2 -->
-                                <div class="carousel-item" style="background-image: url(assets/img/slide/2.jpg)">
-                                    <div class="carousel-container">
-                                        <div class="carousel-content">
-                                            <h2 class="animate__animated fanimate__adeInDown">GRS
-                                                <span>Publishers</span>
-                                            </h2>
-                                            <p class="animate__animated animate__fadeInUp">Silence is the death of a
-                                                story
-                                            </p>
-                                            <a href=""
-                                                class="btn-get-started animate__animated animate__fadeInUp">Read
-                                                More</a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Slide 3 -->
-                                <div class="carousel-item" style="background-image: url(assets/img/slide/5.jpg)">
-                                    <div class="carousel-container">
-                                        <div class="carousel-content">
-                                            <h2 class="animate__animated animate__fadeInDown">GRS <span>Publishers
-                                                </span></h2>
-                                            <p class="animate__animated animate__fadeInUp">lets you feed your inner
-                                                control
-                                                freak
-                                            </p>
-                                            <a href=""
-                                                class="btn-get-started animate__animated animate__fadeInUp">Read
-                                                More</a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <a class="carousel-control-prev" href="#heroCarousel" role="button" data-bs-slide="prev">
-                                <span class="carousel-control-prev-icon bi bi-chevron-left" aria-hidden="true"></span>
-                            </a>
-
-                            <a class="carousel-control-next" href="#heroCarousel" role="button" data-bs-slide="next">
-                                <span class="carousel-control-next-icon bi bi-chevron-right" aria-hidden="true"></span>
-                            </a>
-
-                        </div>
-                    </div>
-                </section>
-
-
-
-                <div class="col-12 pt-3">
-                    <div class="card-c">
-
-
-
-                        <div class="h-box">
-                            <div class="h-box-text p-2">
-                                GRS Publisher Open Access Policy
-                            </div>
-                        </div>
-
-                        <section id="indexing" class="indexing">
-                            <div class="row py-2">
-                                <div class="col-12 text-center p-3">
-
-                                    <div class="px-2" style="text-align: justify">
-                                        <div>
-                                            <strong>
-                                                Introduction
-                                            </strong>
-                                        </div>
-                                        GRS Publisher is committed to advancing knowledge and fostering collaboration
-                                        through open access publishing. Our open access policy ensures that research is
-                                        freely accessible to all, promoting wider dissemination and engagement with
-                                        scholarly work.
-
-                                    </div>
-                                </div>
-
-                                <div class="row py-2">
-                                    <div class="col-12 text-center p-3">
-                                        {{-- <h5>Open Access Policy</h5> --}}
-                                        <div class="px-2" style="text-align: justify">
-                                            <div>
-                                                <strong>
-                                                    Definition of Open Access
-                                                </strong>
-                                            </div>
-                                            Open access (OA) refers to the practice of providing unrestricted access to
-                                            scholarly research outputs, including journal articles, books, and other
-                                            academic publications. All materials published under this policy are freely
-                                            available to read, download, and share, without financial, legal, or
-                                            technical barriers.
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-                            </div>
-                        </section>
+    <!-- ======= Hero ======= -->
+    <section class="grs-hero">
+        <div class="container">
+            <div class="row align-items-center gy-5">
+                <div class="col-lg-7">
+                    <p class="grs-hero-welcome animate__animated animate__fadeInDown">{{ $S::get('hero_welcome') }}</p>
+                    <h1 class="grs-hero-title animate__animated animate__fadeInDown"><span>{{ $S::get('hero_highlight') }}</span> {{ $S::get('hero_title') }}</h1>
+                    <div class="grs-hero-sub animate__animated animate__fadeInUp">{!! $S::html('hero_subtitle') !!}</div>
+                    <div class="grs-hero-actions animate__animated animate__fadeInUp">
+                        <a href="#journals" class="grs-btn grs-btn-gold">Explore Journals <i class="bi bi-arrow-right"></i></a>
+                        <a href="{{ url('about') }}" class="grs-btn grs-btn-outline-light">Learn More <i class="bi bi-play-fill"></i></a>
                     </div>
                 </div>
-
-
-
-
-
-            </div>
-
-
-
-            <div class="col-xl-5">
-                <div class="card-c">
-
-
-
-
-
-
-
-
-                    <div class="h-box">
-                        <div class="h-box-text p-2">
-                            Mission and Vision
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="grs-hero-quote">{!! $S::html('hero_quote') !!}</div>
+                    @if ($journals->count())
+                        <div class="grs-hero-covers">
+                            @foreach ($journals->take(3) as $data)
+                                <span class="grs-book"><img src="{{ url('assets/journals/img/' . $data->photo) }}" alt="{{ $data->j_name }}"></span>
+                            @endforeach
                         </div>
-                    </div>
-
-                    <div class="row py-2">
-                        <div class="col-12 p-3">
-                            <div class="px-2" style="text-align: justify">
-                                <div>
-                                    <strong>Our Mission</strong>
-                                </div>
-                                Our mission is to publish rigorous, peer-reviewed scholarly work that contributes to the
-                                advancement of science, education, and society. We strive to maintain the highest
-                                standards of integrity and quality in all our publications, ensuring that each piece of
-                                research is a valuable resource for the academic community and beyond.
-                                We envision a world where knowledge is freely accessible to all, empowering researchers,
-                                students, and the general public to engage with and contribute to the global dialogue of
-                                ideas. Our commitment to open access ensures that research can be disseminated widely,
-                                promoting collaboration and discovery.
-
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row py-2">
-                        <div class="col-12  p-3">
-                            <div class="px-2" style="text-align: justify">
-                                <div>
-                                    <strong> Our Vision</strong>
-                                </div>
-                                We envision a world where knowledge is freely accessible to all, empowering researchers,
-                                students, and the general public to engage with and contribute to the global dialogue of
-                                ideas. Our commitment to open access ensures that research can be disseminated widely,
-                                promoting collaboration and discovery.
-                            </div>
-                        </div>
-                    </div>
-
-
-
-
-
-                    <div class="col-12 pt-3">
-                        <div class="">
-                            <section id="indexing" class="indexing">
-                                <div class="h-box">
-                                    <div class="h-box-text p-2">
-                                        Indexing
-                                    </div>
-                                </div>
-                                <div class="container">
-                                    <div class="indexing-slider swiper">
-                                        <div class="swiper-wrapper align-items-center">
-        
-                                            @foreach ($indexings as $data)
-                                                <div class="swiper-slide">
-                                                    <img class="img-fluid" src="{{ url('assets/indexing/img/' . $data->img) }}"
-                                                        alt="Image"
-                                                        style="height: 140px; width: 140px; object-fit: contain;">
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-        
-                                </div>
-                            </section>
-                        </div>
-                    </div>
-
-
-
-                    <!-- </section> -->
+                    @endif
                 </div>
-
-
-
-                
-
-
-
             </div>
-
-           
-
-
         </div>
+        <svg class="grs-hero-wave" viewBox="0 0 1440 130" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,95 C300,125 650,128 950,105 C1150,90 1300,55 1440,20 V130 H0 Z" fill="#f4f7fc" />
+            <path d="M760,116 C1000,100 1250,52 1440,4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" vector-effect="non-scaling-stroke" />
+            <path d="M560,125 C780,121 880,112 950,101 C1150,85 1300,50 1440,13" fill="none" stroke="#f5b82e" stroke-width="6" vector-effect="non-scaling-stroke" />
+        </svg>
+    </section>
 
-
-
-        <div class="row  py-4">
-
-            <div class="col-md-4 ">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="card-c">
-                            <div class="h-box">
-                                <div class="h-box-text p-2">
-                                    Journals
-                                </div>
+    <!-- ======= Our Journals ======= -->
+    <section class="grs-section pt-2" id="journals">
+        <div class="grs-container-wide">
+            <div class="grs-heading">
+                <h2>{{ $S::get('journals_heading') }}</h2>
+                <p>{{ $S::get('journals_subheading') }}</p>
+            </div>
+            <div class="row g-3">
+                @foreach ($journals as $data)
+                    <div class="col-md-6 col-xl-3">
+                        <div class="grs-journal-card">
+                            <span class="grs-book"><img src="{{ url('assets/journals/img/' . $data->photo) }}" alt="{{ $data->j_name }} cover"></span>
+                            <div class="grs-jc-body">
+                                <h3>{{ $data->j_name }}</h3>
+                                @if ($data->issn)
+                                    <div class="grs-jc-meta">ISSN: {{ $data->issn }}</div>
+                                @endif
+                                @if ($data->frequency)
+                                    <div class="grs-jc-meta">{{ $data->frequency }}</div>
+                                @endif
+                                <a href="{{ url('journal-details/' . $data->slug) }}" class="grs-jc-link">View Journal <i class="bi bi-arrow-right"></i></a>
                             </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- ======= Why choose + Call for papers ======= -->
+    <section class="grs-why-wrap pt-2">
+        <div class="container">
+            <div class="row g-0 align-items-stretch">
+                <div class="col-lg-8 pe-lg-4 pb-4">
+                    <div class="grs-heading mb-4">
+                        <h2>Why Choose GRS Publisher?</h2>
+                    </div>
+                    <div class="grs-features">
+                        <div class="grs-feature"><i class="bi bi-patch-check-fill"></i><span>High Quality<br>Publication</span></div>
+                        <div class="grs-feature"><i class="bi bi-arrow-repeat"></i><span>Rigorous<br>Peer Review</span></div>
+                        <div class="grs-feature"><i class="bi bi-unlock-fill"></i><span>Open Access<br>for Everyone</span></div>
+                        <div class="grs-feature"><i class="bi bi-lightning-charge-fill"></i><span>Affordable<br>Publication Fee</span></div>
+                        <div class="grs-feature"><i class="bi bi-people-fill"></i><span>Dedicated Support<br>for Authors</span></div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="grs-cfp">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-megaphone grs-cfp-icon"></i>
                             <div>
-                                <div class="p-3">
-
-                                    @foreach ($journals as $data)
-                                        <div class="col-sm-12 text-center p-1">
-                                            <a role="button" href="{{ url('journal-details/' . $data->slug) }}"
-                                                class="btn effect01"> {{ $data->j_name }}</a>
-                                        </div>
-                                    @endforeach
-
-
-                                </div>
+                                <h3>{{ $S::get('cfp_title') }}</h3>
+                                <p>{{ $S::get('cfp_text') }}</p>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-12 pt-3">
-                        <div class="card-c">
-                            <div class="h-box">
-                                <div class="h-box-text p-2">
-                                    Journal Cover
-                                </div>
-                            </div>
-                            <div class="d-flex justify-content-center gap-2">
-
-                                @foreach ($journals as $data)
-                                    <div>
-                                        <img src="{{ url('assets/journals/img/' . $data->photo) }}" alt="Image"
-                                            class="col-12 p-1">
-                                    </div>
-                                @endforeach
-
-                            </div>
+                        <div class="ps-lg-5 ms-lg-4">
+                            <a href="{{ url('manuscript') }}" class="grs-btn grs-btn-gold">Submit Now <i class="bi bi-arrow-right"></i></a>
                         </div>
-                    </div>
-
-                    <div>
-                        <div class="py-3">
-                            <div class="card-c">
-                                <div class="h-box">
-                                    <div class="h-box-text p-2">
-                                        Track Manuscript
-                                    </div>
-                                </div>
-                                <div class="row align-items-stretch">
-                                    <section>
-                                        <div class="access-policy-container p-md-2">
-                                            <form id="searchForm">
-                                                <input type="text" id="query" placeholder="Search..."
-                                                    class="form-control">
-                                                <button type="submit" class="btn  btn-info">Search</button>
-                                            </form>
-
-                                            <div id="result">
-                                            </div>
-                                        </div>
-                                    </section>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <div class="col-md-8">
-                <div class="card-c">
-                    <div class="h-box">
-                        <div class="h-box-text p-2">
-                            Latest Article
-                        </div>
-                    </div>
-                    <div class="">
-                        @foreach ($latestArticle as $key => $data)
-                            <div class="col-lg-12 p-2 d-lg-none d-xl-block">
-                                <div class="swiper-slide">
-                                    <div class='card'>
-                                        <div class="d-flex justify-content-between">
-                                            <div class='title'> {{ $key + 1 }}. {{ Str::limit($data->name, 70) }}
-                                            </div>
-                                            <div class='small p-2'><i class="bi bi-download text-info"></i>
-                                                {{ $data->count }}</div>
-                                        </div>
-
-                                        <p class="card-icon">
-                                            <i class="bi bi-person-circle text-info"></i>
-                                            {{ Str::limit($data->aname, 30) }}
-                                            <br>
-                                            <i class="bi bi-tag-fill text-warning"></i> {{ $data->designation }}
-                                            <br>
-                                            <i class="bi bi-file-earmark-fill text-danger"></i> {{ $data->page }}
-                                            @if ($data->doi)
-                                            <br>
-                                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/DOI_logo.svg/260px-DOI_logo.svg.png" width="15" alt=""> 
-                                            <a href="{{$data->doi}}" target="_blank"> {{ $data->doi }} </a>
-                                            @endif
-                                        </p>
-                                        {{--
-                                    <p class='description' style="font-size: 2rem;">
-                                        <i class="bi bi-download text-primary"></i>
-                                    </p> --}}
-
-                                        <div class="m-3">
-                                            <div class="d-flex gap-2">
-                                                <div>
-                                                    <button class="btn btn-sm btn-success px-2 text-capitalize"
-                                                        type="button" data-bs-toggle="collapse"
-                                                        data-bs-target="#collapseExample-{{ $data->id }}"
-                                                        aria-expanded="false"
-                                                        aria-controls="collapseExample-{{ $data->id }}">Abstract</button>
-                                                </div>
-
-                                                <div>
-                                                    {{-- <button class="btn btn-sm btn-success px-2 text-capitalize">PDF</button> --}}
-                                                    <a class="btn btn-sm btn-success px-2 text-capitalize"
-                                                        role="button" onclick="onDowload({{ $data->id }})"
-                                                        href="{{ URL('assets/articles/' . $data->file) }}"
-                                                        download="{{ $data->fileOriginalName ? $data->fileOriginalName : $data->name }}">
-                                                        PDF
-                                                    </a>
-                                                </div>
-
-
-                                                <div>
-                                                    <a role="button" href="article/{{ $data->slug }}"
-                                                        class="btn btn-sm btn-success px-2 text-capitalize">View
-                                                        Article</a>
-                                                </div>
-
-
-
-                                            </div>
-                                            <div class="collapse" id="collapseExample-{{ $data->id }}">
-                                                <div class="card card-body">
-                                                    {{ $data->abstract }}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
                     </div>
                 </div>
             </div>
-
-
-
-
         </div>
+    </section>
 
+    <!-- ======= Stats ======= -->
+    <section class="grs-stats">
+        <div class="container-fluid px-0">
+            <div class="row g-0">
+                <div class="col-6 col-lg"><i class="bi bi-journal-bookmark-fill"></i><div><strong>{{ number_format($countJournal) }}</strong><span>Journals</span></div></div>
+                <div class="col-6 col-lg"><i class="bi bi-file-earmark-text-fill"></i><div><strong>{{ number_format($countArticle) }}</strong><span>Published Articles</span></div></div>
+                <div class="col-6 col-lg"><i class="bi bi-download"></i><div><strong>{{ number_format($countDownload) }}</strong><span>Downloads</span></div></div>
+                <div class="col-6 col-lg"><i class="bi bi-globe2"></i><div><strong>{{ number_format($countVisitor) }}</strong><span>Visitors Worldwide</span></div></div>
+                <div class="col-12 col-lg-3 grs-stats-tag">{!! $S::html('stats_tagline') !!}</div>
+            </div>
+        </div>
+    </section>
 
+    <!-- ======= Latest articles + side column ======= -->
+    <section class="grs-section">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="grs-card">
+                        <div class="grs-card-head"><i class="bi bi-file-earmark-richtext-fill"></i> Latest Articles</div>
+                        @forelse ($latestArticle as $data)
+                            <div class="grs-article">
+                                <h4><a href="{{ url('article/' . $data->slug) }}">{{ $data->name }}</a></h4>
+                                <div class="grs-article-meta">
+                                    <span><i class="bi bi-person-circle"></i>{{ Str::limit($data->aname, 60) }}</span>
+                                    @if ($data->designation)
+                                        <span><i class="bi bi-tag-fill"></i>{{ $data->designation }}</span>
+                                    @endif
+                                    @if ($data->page)
+                                        <span><i class="bi bi-file-earmark-fill"></i>{{ $data->page }}</span>
+                                    @endif
+                                    <span><i class="bi bi-download"></i>{{ $data->count }}</span>
+                                    @if ($data->doi)
+                                        <span><i class="bi bi-link-45deg"></i><a href="{{ $data->doi }}" target="_blank" rel="noopener">{{ $data->doi }}</a></span>
+                                    @endif
+                                </div>
+                                <div class="grs-article-actions">
+                                    <a class="grs-chip" data-bs-toggle="collapse" href="#abstract-{{ $data->id }}" role="button" aria-expanded="false" aria-controls="abstract-{{ $data->id }}"><i class="bi bi-text-paragraph"></i> Abstract</a>
+                                    <a class="grs-chip" onclick="onDowload({{ $data->id }})" href="{{ url('assets/articles/' . $data->file) }}" download="{{ $data->fileOriginalName ? $data->fileOriginalName : $data->name }}"><i class="bi bi-file-earmark-pdf-fill"></i> PDF</a>
+                                    <a class="grs-chip" href="{{ url('article/' . $data->slug) }}"><i class="bi bi-eye-fill"></i> View Article</a>
+                                </div>
+                                <div class="collapse" id="abstract-{{ $data->id }}">
+                                    <div class="mt-2 p-3 rounded" style="background:var(--grs-bg);font-size:.9rem;text-align:justify">{{ $data->abstract }}</div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="grs-card-body text-muted">No articles published yet.</div>
+                        @endforelse
+                    </div>
+                </div>
 
+                <div class="col-lg-4">
+                    <div class="grs-card grs-track" id="track" style="scroll-margin-top:120px">
+                        <div class="grs-card-head"><i class="bi bi-search"></i> Track Your Manuscript</div>
+                        <div class="grs-card-body">
+                            <form id="searchForm">
+                                <input type="text" id="query" placeholder="Enter manuscript ID" class="form-control" required>
+                                <button type="submit" class="grs-btn grs-btn-navy grs-btn-sm">Search</button>
+                            </form>
+                            <div id="result"></div>
+                        </div>
+                    </div>
 
+                    <div class="grs-card">
+                        <div class="grs-card-head"><i class="bi bi-bullseye"></i> Mission &amp; Vision</div>
+                        <div class="grs-card-body" style="font-size:.9rem;text-align:justify">
+                            <p><strong>Our Mission.</strong> {{ $S::get('mission') }}</p>
+                            <p class="mb-0"><strong>Our Vision.</strong> {{ $S::get('vision') }}</p>
+                        </div>
+                    </div>
 
-    </div>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
-        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <script>
-        document.getElementById('searchForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+                    <div class="grs-card">
+                        <div class="grs-card-head"><i class="bi bi-unlock-fill"></i> Open Access Policy</div>
+                        <div class="grs-card-body" style="font-size:.9rem;text-align:justify">
+                            All materials we publish are freely available to read, download, and share, without financial, legal, or technical barriers.
+                            <a href="{{ url('OpenAccessPolicy') }}" class="d-block mt-2 fw-semibold">Read the policy <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-            const query = document.getElementById('query').value;
-            console.log("query : ", query);
-
-            axios.get(`/api/search?query=${query}`)
-                .then(response => {
-                    console.log("response :", response);
-                    const result = response.data;
-                    const resultContainer = document.querySelector('#result');
-                    resultContainer.innerHTML = '';
-
-                    if (result && Object.keys(result).length) {
-                        const muuidField = document.createElement('div');
-                        muuidField.className = 'result-field';
-                        muuidField.innerHTML = `<strong>MUUUID:</strong> ${result.muuid}`;
-                        resultContainer.appendChild(muuidField);
-
-                        const statusField = document.createElement('div');
-                        statusField.className = 'result-field';
-                        statusField.innerHTML =
-                            `<strong>Status:</strong> ${result.status === 0 ? 'Accecpted' : ''} ${result.status === 1 ? 'Draft' : ''} ${result.status === 2 ? 'Published' : ''} ${result.status === 3 ? 'Rejected': ''}  `;
-                        resultContainer.appendChild(statusField);
-
-                        const dateField = document.createElement('div');
-                        dateField.className = 'result-field';
-                        dateField.innerHTML = `<strong>Date:</strong> ${result.date}`;
-                        resultContainer.appendChild(dateField);
-
-                        const dateField2 = document.createElement('div');
-                        dateField2.className = 'result-field';
-
-                        dateField2.innerHTML =
-                            `<strong> <a href="{{ URL('view-manuscript/${result.muuid}') }}">View File</a></strong>`;
-                        resultContainer.appendChild(dateField2);
-                    } else {
-                        const field = document.createElement('div');
-                        field.className = 'result-field';
-                        field.textContent = 'No result found.';
-                        resultContainer.appendChild(field);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching search results:', error);
-                });
-        });
-    </script>
-    <script>
-        function countFun(id) {
-            console.log(id);
-            window.location.href = "{{ URL('countDownload') }}/" + id;
-        }
-    </script>
-
-
-    <script>
-        function onDowload(id) {
-            console.log("id : ", id);
-
-            axios.get(`/countDownload/${id}`)
-                .then(response => {
-                    console.log("response :", response);
-                })
-                .catch(error => {
-                    console.error('Error fetching search results:', error);
-                });
-        };
-    </script>
-
-
-
-    {{-- <script>
-        function countFun(id) {
-            console.log(id);
-            window.location.href = "{{ URL('countDownload') }}/" + id;
-    }
-    </script> --}}
-
+    <!-- ======= Indexing ======= -->
+    @if ($indexings->count())
+        <section class="grs-section pt-0">
+            <div class="container">
+                <div class="grs-heading">
+                    <h2>Indexing &amp; Recognition</h2>
+                </div>
+                <div class="grs-logos">
+                    @foreach ($indexings as $data)
+                        @if ($data->link)
+                            <a href="{{ $data->link }}" target="_blank" rel="noopener"><img src="{{ url('assets/indexing/img/' . $data->img) }}" alt="Indexing"></a>
+                        @else
+                            <div><img src="{{ url('assets/indexing/img/' . $data->img) }}" alt="Indexing"></div>
+                        @endif
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        document.getElementById('searchForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const query = document.getElementById('query').value;
+            const resultContainer = document.querySelector('#result');
+            const addField = (label, value) => {
+                const field = document.createElement('div');
+                field.className = 'result-field';
+                const strong = document.createElement('strong');
+                strong.textContent = label + ': ';
+                field.appendChild(strong);
+                field.appendChild(document.createTextNode(value ?? ''));
+                resultContainer.appendChild(field);
+                return field;
+            };
+
+            axios.get('/api/search', { params: { query } })
+                .then(response => {
+                    const result = response.data;
+                    resultContainer.innerHTML = '';
+                    if (result && Object.keys(result).length) {
+                        const statuses = { 0: 'Accepted', 1: 'Draft', 2: 'Published', 3: 'Rejected' };
+                        addField('Manuscript ID', result.muuid);
+                        addField('Status', statuses[result.status] ?? '');
+                        addField('Date', result.date);
+                        const link = document.createElement('a');
+                        link.href = "{{ url('view-manuscript') }}/" + result.muuid;
+                        link.textContent = 'View File';
+                        const f = document.createElement('div');
+                        f.className = 'result-field';
+                        f.appendChild(link);
+                        resultContainer.appendChild(f);
+                    } else {
+                        const f = document.createElement('div');
+                        f.className = 'result-field';
+                        f.textContent = 'No result found.';
+                        resultContainer.appendChild(f);
+                    }
+                })
+                .catch(error => console.error('Error fetching search results:', error));
+        });
+
+        function onDowload(id) {
+            axios.get(`/countDownload/${id}`).catch(error => console.error(error));
+        }
+    </script>
+@endpush

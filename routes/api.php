@@ -24,4 +24,5 @@ Route::get('/search', [IndexController::class, 'search']);
 // Route::post('/update-issues', [adminPanelController::class, 'updateIssues'])->name('update-issues');
 
 
-Route::post('/update-status', [adminPanelController::class, 'updateManuscript']);
+// Moved to routes/web.php (POST /manuscript-status) behind the admin login.
+// Route::post('/update-status', [adminPanelController::class, 'updateManuscript']);

@@ -1,352 +1,225 @@
+@php
+    $S = \App\Support\SiteSettings::class;
+    $heroImg = $S::get('hero_image') ? url('assets/homeAssets/' . $S::get('hero_image')) : url('assets/img/slide/6.jpg');
+    $socials = array_filter([
+        'facebook' => $S::get('social_facebook'),
+        'linkedin' => $S::get('social_linkedin'),
+        'youtube' => $S::get('social_youtube'),
+        'twitter-x' => $S::get('social_x'),
+        'instagram' => $S::get('social_instagram'),
+    ]);
+@endphp
 <!doctype html>
 <html lang="en">
 
 <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- Favicons -->
-    <link href="assets/img/favicon.png" rel="icon">
-    <!--<link href="assets/img/apple-touch-icon.jpg" rel="apple-touch-icon">-->
+    <link href="{{ url('assets/img/favicon.png') }}" rel="icon">
 
-
-    <meta property="og:type" content="" />
+    <meta property="og:type" content="website" />
     <meta property="og:title" content="GRS Publisher" />
-    <meta property="og:description" content="" />
-    <meta property="og:image" content="" />
+    <meta property="og:description" content="{{ $S::get('meta_description') }}" />
+    <meta name="description" content="@yield('meta_description', $S::get('meta_description'))" />
 
-    <meta name="author" content="PageUp Technologies" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,500;1,600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <meta name="description" content="" />
-    <!-- Google Fonts -->
-    <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Tangerine"> -->
-
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet"> -->
-
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300&display=swap" rel="stylesheet"> -->
-
-    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900" rel="stylesheet">
-
-    <!-- <link
-        href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
-        rel="stylesheet"> -->
-    <!-- Bootstrap CSS -->
     <link href="{{ url('assets/vendor/aos/aos.css') }}" rel="stylesheet">
     <link href="{{ url('assets/vendor/animate.css/animate.min.css') }}" rel="stylesheet">
     <link href="{{ url('assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ url('assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
-    <link href="{{ url('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-    <!-- <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet"> -->
-    <!-- <link href="assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet"> -->
-    <!-- Template Main CSS File -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    {{-- Legacy styles kept for inner pages that still use the old classes --}}
     <link href="{{ url('assets/css/styles.css') }}" rel="stylesheet">
+    <link href="{{ url('assets/css/grs-theme.css') }}" rel="stylesheet">
 
-    <!-- CDN Link -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-
-    <title>@yield('title')</title>
-
-    <style>
-        @media (max-width: 768px) {
-            .img-fluid {
-                width: 40% !important;
-                /*padding: 25px 15px 25px 15px;*/
-
-                /*max-width: 0 !important;*/
-            }
-        }
-    </style>
+    <title>@yield('title') | GRS Publisher</title>
+    @stack('styles')
 </head>
 
-<body class="stripe-1">
-    <div class=" bg-white">
-        <!-- ======= Top Bar ======= -->
-        <div class="row m-0">
-            <div id="topbar">
-                <div class="container" style="display: flex; justify-content: space-between;">
-                    <div class="contact-info d-flex">
+<body class="grs-body" style="--grs-hero-img: url('{{ $heroImg }}')">
 
-                        <!--<a href="#" style="padding: 2px;">-->
-                        <!--    <i class="bi bi-facebook d-flex align-items-center"></i>-->
-                        <!--</a>-->
-                        <!--<div class="vr"></div>-->
-                        <!--<a href="#" style="padding: 2px;">-->
-                        <!--    <i class="bi bi-instagram d-flex align-items-center"></i>-->
-                        <!--</a>-->
-                        <div class="vr"></div>
-                        
-                        <a href="https://wa.me/+919395292864/?text=urlencodedtext" style="padding: 2px;">
-                            <i class="bi bi-whatsapp d-flex align-items-center"></i>
-                        </a>
-                        <div class="vr"></div>
-                        {{-- <a href="#" style="padding: 2px;">
-                            <i class="bi bi-twitter d-flex align-items-center"></i>
-                        </a>
-                        <div class="vr"></div>
-                        <a href="#" style="padding: 2px;">
-                            <i class="bi bi-linkedin d-flex align-items-center"></i>
-                        </a> --}}
-
-                    </div>
-
-                    <div class="contact-info d-flex align-items-end">
-
-                    </div>
-                </div>
+    <!-- ======= Top bar ======= -->
+    <div class="grs-topbar">
+        <div class="container">
+            <div class="grs-tb-left">
+                <a href="mailto:{{ $S::get('contact_email') }}"><i class="bi bi-envelope-fill"></i>{{ $S::get('contact_email') }}</a>
+                <span class="grs-tb-sep d-none d-sm-block"></span>
+                <a href="https://wa.me/{{ $S::digits('whatsapp') }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i>{{ $S::get('whatsapp') }}</a>
+            </div>
+            <div class="grs-tb-right d-none d-md-flex">
+                <a href="{{ url('authorGuidlines') }}">Author Guidelines</a>
+                <span class="grs-tb-sep"></span>
+                <a href="{{ url('PublicationEthicsandMalpracticeStatement') }}">Publication Ethics</a>
+                <span class="grs-tb-sep"></span>
+                <a href="{{ url('contactUs') }}">Contact Us</a>
+                @if ($socials)
+                    <span class="grs-tb-sep"></span>
+                    <span class="grs-socials">
+                        @foreach ($socials as $icon => $link)
+                            <a href="{{ $link }}" target="_blank" rel="noopener" aria-label="{{ ucfirst(str_replace('-', ' ', $icon)) }}"><i class="bi bi-{{ $icon }}"></i></a>
+                        @endforeach
+                    </span>
+                @endif
             </div>
         </div>
-
-
-        {{-- <div class="row logo-header">
-            <div class="col-md-6 d-flex align-items-center">
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="img">
-                            <a href="{{url('/')}}" class="logo me-auto me-lg-0"><img src="{{url('assets/homeAssets/'.$logo)}}"
-                                    alt="" class="img-fluid">
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-
-            </div>
-        </div> --}}
-
-        {{-- <div class="row" style="background-image:url({{url('assets/homeAssets/'.$banner)}}); background-size:cover; background-position: center; min-height:180px"> --}}
-        <div class="row logo-header" style="background-image: url(assets/homeAssets/{{$banner}})">
-            <div class="col-md-2 d-flex align-items-center justify-content-center">
-                <div class="">
-                    <a href="{{ url('/') }}" class=" me-auto me-lg-0"><img
-                            src="{{ url('assets/homeAssets/' . $logo) }}" alt="" class=" logo">
-                            {{-- src="{{ url('/logo.png') }}" alt="" class=" logo"> --}}
-                    </a>
-                </div>
-            </div>
-            <div class="col-md-8 d-flex align-items-center justify-content-center">
-                <div class="h-border text-center">
-                       
-            
-
-
-                    <h3 class="h-name px-2">
-                        Global Research Society Publisher
-                    </h3>
-                    {{-- <h3 class="h-name px-2">
-                    GRS Publisher
-                    </h3> --}}
-
-                    {{-- <div class="h-sub-name">
-                        International Journal of GRS Publisher
-                    </div> --}}
-                </div>
-            </div>
-            <div class="col-md-2 d-flex align-items-center justify-content-center">
-                <div class="issn my-3">
-                    <strong>
-                        <!-- ISSN: 2584-1610 (Online) -->
-                    </strong>
-                </div>
-            </div>
-        </div>
-
-
-
-        <div class="row m-0">
-           
-            <header id="header" class="header">
-                <nav id="navbar" class="navbar order-last order-lg-0 bg-nav-dark">
-                    <ul>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/') ? 'active' : ''}}" href="{{ url('/') }}">Home</a></li>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/about') ? 'active' : ''}}" href="{{ url('about') }}">About Us</a></li>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/journals') ? 'active' : ''}}" href="{{ url('journals') }}">Journals</a></li>
-                        <li class="dropdown"><a href="#"><span>For Authors</span> <i
-                                    class="bi bi-chevron-down"></i></a>
-                            <ul>
-                                <!--<li><a href="authorGuidlines">Author Guidlines</a></li>-->
-                                <li><a href="{{ url('authorGuidlines') }}">Author Guidlines</a></li>
-                                <li><a href="{{url('PeerReviewPolicy')}}">Peer Review Process</a></li>
-                                <li><a href="{{url('OpenAccessPolicy')}}">Open Access Policy</a></li>
-                                <!--<li><a href="{{url('ProcessingFee')}}">Processing Fee</a></li>-->
-                            </ul>
-                        </li>
-                        {{-- <li class="dropdown"><a href="#"><span>For Editors</span> <i
-                                    class="bi bi-chevron-down"></i></a>
-                            <ul>
-                                <li><a href="{{ url('editorsGuidlines') }}">Editors Guidlines</a></li>
-                                <li><a href="{{ url('Join_editor') }}">Join as Editors</a></li>
-                            </ul>
-                        </li> --}}
-                        {{-- <li class="dropdown"><a href="#"><span>For Reviewers</span> <i
-                                    class="bi bi-chevron-down"></i></a>
-                            <ul>
-                                <li><a href="reviewersGuidlines">Reviewers Guidlines</a></li>
-                                <li><a href="{{ url('join_reviewer') }}">Join as Reviewers</a></li>
-                            </ul>
-                        </li> --}}
-                        {{-- <li><a class="nav-link " href="{{url('conference')}}">Conference Proceedings</a></li> --}}
-                        
-                        <li><a class="nav-link scrollto {{url()->current() == url('/manuscript') ? 'active' : ''}}" href="{{ url('manuscript') }}"> Submit Manuscript</a></li>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/Payments') ? 'active' : ''}}" href="{{ url('ProcessingFee') }}"> Publication Fee</a></li>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/Payments') ? 'active' : ''}}" href="{{ url('payment') }}"> Payments</a></li>
-                        <li><a class="nav-link scrollto {{url()->current() == url('/contactUs') ? 'active' : ''}}" href="{{ url('contactUs') }}">Contact Us</a></li>
-
-
-                        <!--<li class="dropdown"><a href="#"><span>Others</span> <i class="bi bi-chevron-down"></i></a>-->
-                        <!--    <ul>-->
-                        <!--        <li><a href="#">About Us</a></li>-->
-                        <!--    </ul>-->
-                        <!--</li>-->
-                    </ul>
-                    <i class="bi bi-list mobile-nav-toggle"></i>
-                </nav><!-- .navbar -->
-            </header>
-
-        </div>
-        <!-- navbar -->
-        {{-- <div class="container-fluid"> --}}
-            {{-- <img src="{{ url('assets/homeAssets/' . $logo) }}" alt="" class=" logo" /> --}}
-            
-        @yield('content')
-        {{-- </div> --}}
-
-        
-
-
-        <div class="manus" id="manus" >
-            <div class="submit-container">
-                <div class="submit-item">
-                    <a href="{{ url('manuscript') }}" class="btn effect02" target="_blank"><span>
-                            <i class="bi bi-telegram"></i>
-                            Submit Manuscript </span></a>
-                </div>
-            </div>
-        </div>
-
-        <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i
-                class="bi bi-arrow-up-short"></i></a>
     </div>
 
-    <footer id="footer">
-        <div class="footer-top">
-            <div class="container">
-                {{-- <div class="row" data-aos="zoom-in" data-aos-delay="100"> --}}
-                <div class="row">
+    <!-- ======= Header ======= -->
+    <header class="grs-header">
+        <div class="container">
+            <a href="{{ url('/') }}" class="grs-brand">
+                <img src="{{ url('assets/homeAssets/' . $logo) }}" alt="GRS Publisher logo">
+                <div class="grs-brand-text">
+                    <div class="grs-brand-name">GRS</div>
+                    <div class="grs-brand-sub">PUBLISHER</div>
+                    <div class="grs-brand-tag">{{ $S::get('brand_tagline') }}</div>
+                </div>
+            </a>
 
-                    {{-- <div class="col-lg-4 col-md-6">
-                        <div class="footer-info">
-                            <h3>About Us </h3>
-                            <p>
-                            GRS Publisher aims to be a leading platform for innovative and impactful publishing, dedicated to enhancing the dissemination of high-quality academic, professional, and creative content. Our goal is to bridge the gap between authors and 
-                                ...<a href="{{ url('about') }}"> Read more</a>
-                            </p>
+            <nav class="grs-nav" aria-label="Main">
+                <ul>
+                    <li><a class="{{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">Home</a></li>
+                    <li class="grs-dropdown">
+                        <a class="{{ request()->is('about', 'PublicationEthicsandMalpracticeStatement', 'PeerReviewPolicy', 'OpenAccessPolicy', 'PrivacyPolicy') ? 'active' : '' }}" href="{{ url('about') }}">About Us <i class="bi bi-chevron-down"></i></a>
+                        <ul>
+                            <li><a href="{{ url('about') }}">About GRS Publisher</a></li>
+                            <li><a href="{{ url('PublicationEthicsandMalpracticeStatement') }}">Publication Ethics &amp; Malpractice</a></li>
+                            <li><a href="{{ url('PeerReviewPolicy') }}">Peer Review Policy</a></li>
+                            <li><a href="{{ url('OpenAccessPolicy') }}">Open Access Policy</a></li>
+                            <li><a href="{{ url('PrivacyPolicy') }}">Privacy Policy</a></li>
+                        </ul>
+                    </li>
+                    <li class="grs-dropdown">
+                        <a class="{{ request()->is('journals', 'journal-details/*', 'all_issues/*', 'issues/*', 'article/*') ? 'active' : '' }}" href="{{ url('journals') }}">Our Journals <i class="bi bi-chevron-down"></i></a>
+                        <ul>
+                            @foreach ($navJournals ?? [] as $nj)
+                                <li><a href="{{ url('journal-details/' . $nj->slug) }}">{{ $nj->j_name }}</a></li>
+                            @endforeach
+                            <li><a href="{{ url('journals') }}"><strong>View all journals &rarr;</strong></a></li>
+                        </ul>
+                    </li>
+                    <li class="grs-dropdown">
+                        <a class="{{ request()->is('authorGuidlines', 'ManuscriptPreparationGuidelines', 'APAStyle', 'Writingagoodresearchpaper', 'ProcessingFee', 'payment') ? 'active' : '' }}" href="{{ url('authorGuidlines') }}">For Authors <i class="bi bi-chevron-down"></i></a>
+                        <ul>
+                            <li><a href="{{ url('authorGuidlines') }}">Author Guidelines</a></li>
+                            <li><a href="{{ url('ManuscriptPreparationGuidelines') }}">Manuscript Preparation</a></li>
+                            <li><a href="{{ url('APAStyle') }}">APA Style</a></li>
+                            <li><a href="{{ url('Writingagoodresearchpaper') }}">Writing a Good Research Paper</a></li>
+                            <li><a href="{{ url('ProcessingFee') }}">Publication Fee</a></li>
+                            <li><a href="{{ url('payment') }}">Payments</a></li>
+                        </ul>
+                    </li>
+                    <li class="grs-dropdown">
+                        <a class="{{ request()->is('Join_editor', 'join_reviewer', 'editorsGuidlines', 'reviewersGuidlines') ? 'active' : '' }}" href="{{ url('Join_editor') }}">Join Us <i class="bi bi-chevron-down"></i></a>
+                        <ul>
+                            <li><a href="{{ url('Join_editor') }}">Join as Editor</a></li>
+                            <li><a href="{{ url('join_reviewer') }}">Join as Reviewer</a></li>
+                            <li><a href="{{ url('editorsGuidlines') }}">Editor Guidelines</a></li>
+                            <li><a href="{{ url('reviewersGuidlines') }}">Reviewer Guidelines</a></li>
+                        </ul>
+                    </li>
+                    <li><a class="{{ request()->is('contactUs') ? 'active' : '' }}" href="{{ url('contactUs') }}">Contact Us</a></li>
+                    <li class="d-xl-none"><a href="{{ url('manuscript') }}"><strong>Submit Manuscript &rarr;</strong></a></li>
+                </ul>
+                <div class="grs-cta-wrap d-none d-xl-block">
+                    <a href="{{ url('manuscript') }}" class="grs-btn grs-btn-gold">Submit Manuscript <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <button class="grs-nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false"><i class="bi bi-list"></i></button>
+            </nav>
+        </div>
+        <svg class="grs-header-curve" viewBox="0 0 1440 22" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,0 H1440 V3 C1000,6 600,19 0,15 Z" fill="#fff" />
+            <path d="M0,15 C600,19 1000,6 1440,3" fill="none" stroke="#f5b82e" stroke-width="3" vector-effect="non-scaling-stroke" />
+        </svg>
+    </header>
+
+    <main>
+        @yield('content')
+    </main>
+
+    <!-- ======= Footer band ======= -->
+    <section class="grs-footer-band">
+        <div class="container-fluid px-0">
+            <div class="row g-0">
+                <div class="col-md-6 col-lg-3"><i class="bi bi-unlock-fill"></i><span>Open Access<br>for Global Knowledge</span></div>
+                <div class="col-md-6 col-lg-3"><i class="bi bi-globe2"></i><span>Quality Research<br>for a Better Tomorrow</span></div>
+                <div class="col-md-6 col-lg-3"><i class="bi bi-people-fill"></i><span>Trusted by Researchers<br>Worldwide</span></div>
+                <div class="col-md-6 col-lg-3 grs-fb-tag"><strong>GRS Publisher</strong><span>Committed to Academic Excellence</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======= Footer ======= -->
+    <footer class="grs-footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4">
+                    <a href="{{ url('/') }}" class="grs-brand mb-3">
+                        <img src="{{ url('assets/homeAssets/' . $logo) }}" alt="GRS Publisher logo" style="background:#fff;border-radius:8px;padding:4px">
+                        <div class="grs-brand-text">
+                            <div class="grs-brand-name" style="color:#fff">GRS</div>
+                            <div class="grs-brand-sub" style="color:#fff">PUBLISHER</div>
                         </div>
-                    </div> --}}
-                    <div class="col-md-3">
-                        <div class="footer-info">
-                            <h4><b><u>Quick Links</u></b></h4>
-                            <li>
-                                <a href="{{ url('about') }}">
-                                    ABOUT US
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('journals') }}">
-                                    JOURNALS
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('authorGuidlines') }}">
-                                    FOR AUTHORS
-                                </a>
-                            </li>
+                    </a>
+                    <p class="mb-3">{{ $S::get('footer_about') }}</p>
+                    @if ($socials)
+                        <div class="grs-socials grs-socials-lg mb-3">
+                            @foreach ($socials as $icon => $link)
+                                <a href="{{ $link }}" target="_blank" rel="noopener" aria-label="{{ ucfirst(str_replace('-', ' ', $icon)) }}"><i class="bi bi-{{ $icon }}"></i></a>
+                            @endforeach
                         </div>
-                    </div>
-
-                    <div class="col-md-3">
-                        <div class="footer-info">
-                            <h4><b><u>Join Us</u></b></h4>
-                            <li>
-                                <a href="{{ url('Join_editor') }}">
-                                    JOIN AS EDITOR
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{ url('join_reviewer') }}">
-                                    JOIN AS REVIEWER
-                                </a>
-                            </li>
-                            <li>
-                                <a href="{{url('PrivacyPolicy')}}">
-                                    PRIVACY POLICY
-                                </a>
-                            </li>
-                        </div>
-                    </div>
-
-                    <div class="col-md-3 footer-links">
-                        <!-- <h4>Open Access Licence</h4> -->
-                        <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/"> <img
-                                alt="Creative Commons License" style="border-width:0;float:left"
-                                src="{{ url('assets/img/li.png') }}"></a><br>
-                        <p class="about-us" style="text-align:left">
-                            <br><i><small>
-                                 work is licensed under a Creative Commons Attribution-NonCommercial 4.0
-                            International License.
-                            </small></i>
-                        </p>
-                    </div>
-
-                    <div class="col-md-3 footer-info">
-                        <h4><b><u>Contact Information</u></b></h4>
-                        <p><i class="bi bi-geo-alt-fill"></i>
-                            Ambari, Hojai, Assam 782445(India)
-                            <br>
-                            <i class="bi bi-envelope"></i>
-                            <strong>Email:</strong> contact@grspublisher.com
-                            
-                            <br>
-                            <i class="bi bi-phone"></i>
-                            <strong>Phone:</strong> +91 7099839494 <br>
-                            <i class="bi bi-whatsapp"></i>
-                            <strong>Whatsapp:</strong> +919395292864
-                            
-                            <br><br>
-
-
-                            <strong>Principal Contact :</strong> Director, GRS
-                            <br><br>
-                            <i class="bi bi-envelope"></i>
-                            <strong>Email:</strong> director@grspublisher.com<br><br>
-
-                    </div>
-
+                    @endif
+                    <a rel="license" href="https://creativecommons.org/licenses/by-nc/4.0/" class="d-flex align-items-start gap-2">
+                        <img alt="Creative Commons License" src="{{ url('assets/img/li.png') }}" style="height:31px">
+                        <small><i>Work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License.</i></small>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="{{ url('about') }}">About Us</a></li>
+                        <li><a href="{{ url('journals') }}">Our Journals</a></li>
+                        <li><a href="{{ url('manuscript') }}">Submit Manuscript</a></li>
+                        <li><a href="{{ url('contactUs') }}">Contact Us</a></li>
+                        <li><a href="{{ url('PrivacyPolicy') }}">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h5>For Authors</h5>
+                    <ul>
+                        <li><a href="{{ url('authorGuidlines') }}">Author Guidelines</a></li>
+                        <li><a href="{{ url('PeerReviewPolicy') }}">Peer Review</a></li>
+                        <li><a href="{{ url('OpenAccessPolicy') }}">Open Access</a></li>
+                        <li><a href="{{ url('ProcessingFee') }}">Publication Fee</a></li>
+                        <li><a href="{{ url('Join_editor') }}">Join as Editor</a></li>
+                        <li><a href="{{ url('join_reviewer') }}">Join as Reviewer</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 grs-contact">
+                    <h5>Contact Information</h5>
+                    <p><i class="bi bi-geo-alt-fill"></i>{!! $S::html('address') !!}</p>
+                    <p><i class="bi bi-envelope-fill"></i><a href="mailto:{{ $S::get('contact_email') }}">{{ $S::get('contact_email') }}</a></p>
+                    <p><i class="bi bi-telephone-fill"></i><a href="tel:+{{ $S::digits('contact_phone') }}">{{ $S::get('contact_phone') }}</a></p>
+                    <p><i class="bi bi-whatsapp"></i><a href="https://wa.me/{{ $S::digits('whatsapp') }}" target="_blank" rel="noopener">{{ $S::get('whatsapp') }}</a></p>
+                    <p><i class="bi bi-person-badge-fill"></i>Principal Contact: Director, GRS &ndash; <a href="mailto:{{ $S::get('director_email') }}">{{ $S::get('director_email') }}</a></p>
                 </div>
             </div>
         </div>
-
-        <div class="container p-4">
-            <div class="copyright">
-                &copy; Copyright <strong><span>GRS Publisher</span></strong>. All Rights Reserved
-            </div>
-            {{-- <div class="credits">
-                Developed by <a href="https://pageuptechnologies.com"><b> PageUpTechnologies </b></a>
-            </div> --}}
+        <div class="grs-footer-bottom">
+            &copy; {{ date('Y') }} <strong>GRS Publisher</strong>. All Rights Reserved.
         </div>
     </footer>
 
-    <!-- Optional JavaScript; choose one of the two! -->
+    <a href="#" class="grs-to-top" aria-label="Back to top"><i class="bi bi-arrow-up-short"></i></a>
 
-    <!-- Option 1: Bootstrap Bundle with Popper -->
     <script src="{{ url('assets/vendor/aos/aos.js') }}"></script>
     <script src="{{ url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ url('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
-    <!-- <script src="assets/vendor/swiper/swiper-bundle.min.js"></script> -->
-    <!-- <script src="assets/vendor/glightbox/js/glightbox.min.js"></script> -->
-
-    <!-- Template Main JS File -->
-    <script src="{{ url('assets/js/main.js') }}"></script>
+    <script src="{{ url('assets/js/grs.js') }}"></script>
+    @stack('scripts')
 </body>
 
 </html>

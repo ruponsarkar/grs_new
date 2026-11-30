@@ -6,6 +6,7 @@ use App\Http\Controllers\JournalController;
 use App\Http\Controllers\adminPanelController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\PayPalController;
+use App\Http\Controllers\AdminSettingsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +27,9 @@ Route::get('/', [IndexController::class, 'index']);
 
 Route::get('journals', [JournalController::class, 'journals']);
 
-Route::get('journal-details/{id}', [journalController::class, 'Journals_details']);
+// /journal-details/{slug}/{section}  e.g. /journal-details/grsjmrs/editorial-board
+Route::get('journal-details/{slug}/{section?}', [JournalController::class, 'Journals_details'])
+    ->where('section', 'aims-scope|editorial-board|archives|indexing|impact-factor|certificates');
 
 Route::get('all_issues/{id}', [JournalController::class, 'allissuesList']);
 Route::get('issues/{id}', [journalController::class, 'allIssues']);
@@ -159,6 +162,13 @@ Route::group(['middleware'=>['AuthCheck']], function(){
 
     // home assets 
     Route::post('changeHomeAsset', [adminPanelController::class,'changeHomeAsset']);
+
+    // site settings (contact details, social links, homepage text)
+    Route::get('site-settings', [AdminSettingsController::class, 'edit']);
+    Route::post('site-settings', [AdminSettingsController::class, 'update']);
+
+    // manuscript status change (moved here from routes/api.php so it requires login)
+    Route::post('manuscript-status', [AdminSettingsController::class, 'updateManuscriptStatus']);
 
 
     Route::get('setPages', function(){
