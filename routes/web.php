@@ -122,6 +122,7 @@ Route::group(['middleware'=>['AuthCheck']], function(){
 
     Route::get('add-volume', [adminPanelController::class, 'addVolume']);
     Route::post('addVolume', [adminPanelController::class, 'addVolumeData']);
+    Route::post('update-volume', [adminPanelController::class, 'updateVolume']);
     Route::get('add-issues/{id}',  [adminPanelController::class, 'addIssues']);
     Route::post('update-issues',  [adminPanelController::class, 'updateIssues']);
     Route::get('delete-issues/{id}', [adminPanelController::class,'deleteissues']);
@@ -141,6 +142,7 @@ Route::group(['middleware'=>['AuthCheck']], function(){
     Route::post('updateJournalsData/{id}', [adminPanelController::class,'updateJournalsData']);
     Route::post('updateJournalPhoto/{id}', [adminPanelController::class,'updateJournalPhoto']);
     Route::get('delete-journals/{id}', [adminPanelController::class,'deleteJournals']);
+    Route::get('restore-journal/{id}', [adminPanelController::class,'restoreJournal']);
     Route::get('delete-article/{id}', [adminPanelController::class, 'deleteArticle']);
 
     // *****************

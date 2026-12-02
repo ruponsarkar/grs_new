@@ -134,10 +134,10 @@
       }
     });
 
-    // Confirm before delete links
-    document.querySelectorAll('.confirmation').forEach(function (el) {
+    // Confirm before delete links (.confirmation = legacy, .ga-confirm uses its data-confirm text)
+    document.querySelectorAll('.confirmation, .ga-confirm').forEach(function (el) {
       el.addEventListener('click', function (e) {
-        if (!confirm('Are you sure you want to delete this?')) e.preventDefault();
+        if (!confirm(el.dataset.confirm || 'Are you sure you want to delete this?')) e.preventDefault();
       });
     });
   </script>

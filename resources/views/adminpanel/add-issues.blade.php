@@ -1,212 +1,84 @@
 @extends('adminpanel/layout')
-@section('title', 'Dashboard')
-@section('meta')
 
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-@endsection
+@section('title', $volume->name . ' | Issues')
+@section('breadcrumb', 'Volumes & Issues')
+
 @section('content')
 
-    <style>
-        .list-v {
-            width: 200px;
-            height: 30px;
-            border: 1px solid;
-            margin: 10px;
-            display: flex;
-            align-items: center;
-            background-color: burlywood;
-            color: black;
-            padding: 5px;
-            border-radius: 3px;
+<div class="ga-crumbs">
+  <a href="{{ url('add-volume') }}">Volumes</a>
+  @if ($journal)
+    <a href="{{ url('add-volume?journal=' . $journal->j_id) }}">{{ $journal->abbr_title ?: $journal->j_name }}</a>
+  @endif
+  <span>{{ $volume->name }}</span>
+</div>
 
-        }
-
-        .list-v:hover {
-            background-color: red;
-        }
-
-        .volume-list {
-            display: flex;
-            justify-content: center;
-            align-content: center;
-            flex-wrap: wrap;
-        }
-
-        .volume-list a {
-            width: 33%;
-        }
-    </style>
-
-    <div class="container-form">
-        <div class="col-md-6 m-auto">
-            <h1>Add ISSUES</h1>
-            <div class="card p-md-5">
-
-                <form action="{{ URL('/add-issues/' . $id) }}" method="post" enctype="multipart/form-data">
-                    @csrf
-
-                    <div class="one" class="form-group">
-                        <label class="form-label" for="language">ISSUES</label>
-                        <input name="name" id="" class="form-control" />
-                        <!-- <select name="name" id="" class="form-select">
-                <option value="Issue 1">Issue 1</option>
-                <option value="Issue 2">Issue 2</option>
-                <option value="Issue 3">Issue 3</option>
-                <option value="Issue 4">Issue 4</option>
-                <option value="Issue 5">Issue 5</option>
-                <option value="Issue 6">Issue 6</option>
-                <option value="Issue 7">Issue 7</option>
-                <option value="Issue 8">Issue 8</option>
-                <option value="Issue 9">Issue 9</option>
-                <option value="Issue 10">Issue 10</option>
-                <option value="Issue 11">Issue 11</option>
-                <option value="Issue 12">Issue 12</option>
-              </select> -->
-                    </div>
-
-                    <div class="one w-100 text-center m-2">
-                        <input type="submit" name="submit-issues" value="Save" id=""
-                            class="btn btn-primary btn-block w-100">
-                    </div>
-                </form>
-            </div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="ga-sticky">
+      <form class="ga-card" action="{{ url('add-issues/' . $id) }}" method="post">
+        @csrf
+        <div class="ga-card-head"><h2><i class="fas fa-plus-circle"></i>Add issue</h2></div>
+        <div class="ga-card-body">
+          <div class="small text-muted mb-2">To <strong>{{ $volume->name }}</strong>{{ $journal ? ' of ' . $journal->j_name : '' }}</div>
+          <label class="form-label" for="iName">Issue name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="iName" name="name" value="{{ old('name') }}" placeholder="e.g. Issue {{ $issues->count() + 1 }} (Jan–Jun {{ date('Y') }})" required>
+          <button class="btn btn-primary w-100 mt-3" type="submit"><i class="fas fa-plus me-1"></i> Add issue</button>
         </div>
+      </form>
+      <a href="{{ url('all_issues/' . $volume->id) }}" target="_blank" class="btn btn-outline-secondary w-100"><i class="fas fa-external-link-alt me-1"></i> View volume on website</a>
     </div>
-    <div class="col-md-8 m-auto">
+  </div>
 
-        <h4>Issue List</h4>
-        <div class="volume-list">
-
-
-            <table class="table table-striped table-inverse table-responsive">
-                <thead class="thead-inverse">
-                    <tr>
-                        <th>sl</th>
-                        <th>name</th>
-                        <th class="text-center">Edit</th>
-                        <th class="text-center">Delete</th>
-                        <th class="text-center">Add Article</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($issues as $data)
-                        <tr>
-                            <td scope="row">{{ $loop->index + 1 }}</td>
-                            <td>{{ $data->name }}</td>
-                            <td class="text-center">
-                                <!-- <button type="button" class="btn btn-success btn-sm update-status-btn" data-bs-toggle="modal" data-bs-target="#updateStatusModal"> -->
-
-                                <a href="#" class="edit-button" data-bs-target="#editModal"
-                                    data-id="{{ $data->id }}" data-name="{{ $data->name }}" data-bs-toggle="modal">
-                                    <i class="far fa-edit"></i>
-                                </a>
-                            </td>
-                            <td class="text-center">
-                                <a class="confirmation" href="{{ URL('delete-issues/' . $data->id) }}">
-                                    <i class="fas fa-trash-alt text-danger"></i>
-                                </a>
-                            </td>
-                            <td class="text-center">
-                                <a href="{{ URL('add-article/' . $data->id) }}">
-                                    <i class="fas fa-arrow-circle-right"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-
-            <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel"
-                aria-hidden="true">
-
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="editModalLabel">Edit Issue</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <form id="editForm" method="POST" action="{{url('update-issues')}}"">
-                                @csrf
-                                <input type="hidden" id="edit-id" name="id">
-                                <div class="form-group">
-                                    <label for="edit-name">Name</label>
-                                    <input type="text" class="form-control" id="edit-name" name="name" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary">Save changes</button>
-                            </form>
-
-                            {{-- <form method="POST" action="{{url('update-issues')}}">
-                                @csrf
-                                <input type="hidden" id="edit-id" name="id">
-                                <div class="form-group">
-                                    <label for="edit-name">Name</label>
-                                    <input type="text" class="form-control" id="edit-name" name="name" required>
-                                </div>
-                                <button type="submit" class="btn btn-primary">Save changes</button>
-                            </form> --}}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="col-lg-8">
+    <div class="ga-card">
+      <div class="ga-card-head"><h2><i class="fas fa-folder-open"></i>Issues in {{ $volume->name }}</h2><span class="ms-auto small text-muted">{{ $issues->count() }}</span></div>
+      @if ($issues->count())
+        <ul class="ga-list ga-issue-list">
+          @foreach ($issues as $data)
+            <li>
+              <span class="ga-rank">{{ $loop->iteration }}</span>
+              <div class="ga-ellipsis">
+                <a href="{{ url('add-article/' . $data->id) }}" class="fw-semibold">{{ $data->name }}</a>
+                <div class="small text-muted">{{ $articleCounts[$data->id] ?? 0 }} {{ Str::plural('article', $articleCounts[$data->id] ?? 0) }}</div>
+              </div>
+              <a href="{{ url('add-article/' . $data->id) }}" class="btn btn-sm btn-primary text-nowrap"><i class="fas fa-file-alt me-1"></i> Articles</a>
+              <button type="button" class="btn btn-sm btn-outline-secondary" title="Rename" data-bs-toggle="modal" data-bs-target="#renameIssue" data-id="{{ $data->id }}" data-name="{{ $data->name }}"><i class="fas fa-pen"></i></button>
+              <a href="{{ url('issues/' . $data->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="View on website"><i class="fas fa-external-link-alt"></i></a>
+              <a href="{{ url('delete-issues/' . $data->id) }}" class="btn btn-sm btn-outline-danger ga-confirm" data-confirm="Remove &quot;{{ $data->name }}&quot;? Its articles will no longer be listed under it." title="Remove"><i class="fas fa-trash-alt"></i></a>
+            </li>
+          @endforeach
+        </ul>
+      @else
+        <div class="ga-empty"><i class="fas fa-folder-open"></i>No issues in this volume yet.</div>
+      @endif
     </div>
+  </div>
+</div>
 
-
-
-
-
-    <!-- url: 'http://127.0.0.1:8000/update-issues', -->
+<!-- Rename issue -->
+<div class="modal fade" id="renameIssue" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" method="post" action="{{ url('update-issues') }}">
+      @csrf
+      <div class="modal-header"><h2 class="modal-title">Rename issue</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <input type="hidden" name="id" id="riId">
+        <label class="form-label" for="riName">Issue name</label>
+        <input type="text" class="form-control" name="name" id="riName" required>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
 
 @endsection
-@section('script2')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Handle edit button click
-            document.querySelectorAll('.edit-button').forEach(function(button) {
-                button.addEventListener('click', function() {
-                    var id = this.getAttribute('data-id');
-                    var name = this.getAttribute('data-name');
 
-                    document.getElementById('edit-id').value = id;
-                    document.getElementById('edit-name').value = name;
-
-                    $('#editModal').modal('show');
-                });
-            });
-
-            return;
-
-            document.getElementById('editForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-
-                var formData = new FormData(this);
-
-                fetch('/update-issues', {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                .getAttribute('content'),
-                        },
-                        body: formData,
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            $('#editModal').modal('hide');
-                            location.reload();
-                        } else {
-                            alert('Error updating issue');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error updating issue:', error);
-                        alert('Error updating issue');
-                    });
-            });
-        });
-    </script>
-
-@endsection
+@push('scripts')
+<script>
+  document.getElementById('renameIssue').addEventListener('show.bs.modal', function (e) {
+    document.getElementById('riId').value = e.relatedTarget.dataset.id;
+    document.getElementById('riName').value = e.relatedTarget.dataset.name;
+  });
+</script>
+@endpush
