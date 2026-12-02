@@ -93,22 +93,6 @@
                             @endif
                         </div>
 
-                        <!-- ======= Indexed & abstracted ======= -->
-                        @if ($indexing->count())
-                            <div class="col-12">
-                                <div class="grs-card">
-                                    <div class="grs-card-head"><i class="bi bi-stack"></i> Indexed &amp; Abstracted In</div>
-                                    <div class="grs-card-body">
-                                        <div class="grs-logos">
-                                            @foreach ($indexing as $index)
-                                                <a href="{{ $index->link ?: '#' }}" target="_blank" rel="noopener"><img src="{{ url('assets/indexing/img/' . $index->img) }}" alt="Indexing"></a>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-
                         <!-- ======= Tab content ======= -->
                         <div class="col-12" id="journal-panels">
                             <div class="grs-card grs-panel">
@@ -118,6 +102,16 @@
                                         <div class="tab-pane fade {{ $section === 'aims-scope' ? 'show active' : '' }}" id="tab-aim" role="tabpanel">
                                             <h3>Aims &amp; Scope</h3>
                                             <div class="grs-prose">{!! $Journal_details->aim_and_scope !!}</div>
+                                        </div>
+
+                                        <div class="tab-pane fade {{ $section === 'current-issue' ? 'show active' : '' }}" id="tab-current-issue" role="tabpanel">
+                                            <h3>Current Issue</h3>
+                                            @if ($currentIssue)
+                                                <p class="text-muted">Latest issue in {{ $currentIssue->volume_name }}: <strong>{{ $currentIssue->name }}</strong></p>
+                                                <a class="grs-btn grs-btn-navy" href="{{ url('issues/' . $currentIssue->id) }}">View Latest Issue <i class="bi bi-arrow-right"></i></a>
+                                            @else
+                                                <p class="text-muted">No current issue has been published yet.</p>
+                                            @endif
                                         </div>
 
                                         <div class="tab-pane fade {{ $section === 'editorial-board' ? 'show active' : '' }}" id="tab-board" role="tabpanel">

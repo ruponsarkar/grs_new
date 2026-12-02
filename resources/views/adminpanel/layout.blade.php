@@ -39,6 +39,9 @@
       ['Pages', 'fa-file-signature', 'setPages', ['setPages', 'addpages/*']],
       ['Site Settings', 'fa-sliders-h', 'site-settings', ['site-settings']],
     ],
+    'Payments' => [
+      ['Payment Records', 'fa-credit-card', 'site-settings#payment-records', ['payment-records']],
+    ],
   ];
 @endphp
 

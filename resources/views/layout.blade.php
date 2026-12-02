@@ -82,18 +82,9 @@
             <nav class="grs-nav" aria-label="Main">
                 <ul>
                     <li><a class="{{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">Home</a></li>
+                    <li><a class="{{ request()->is('about') ? 'active' : '' }}" href="{{ url('about') }}">About Us</a></li>
                     <li class="grs-dropdown">
-                        <a class="{{ request()->is('about', 'PublicationEthicsandMalpracticeStatement', 'PeerReviewPolicy', 'OpenAccessPolicy', 'PrivacyPolicy') ? 'active' : '' }}" href="{{ url('about') }}">About Us <i class="bi bi-chevron-down"></i></a>
-                        <ul>
-                            <li><a href="{{ url('about') }}">About GRS Publisher</a></li>
-                            <li><a href="{{ url('PublicationEthicsandMalpracticeStatement') }}">Publication Ethics &amp; Malpractice</a></li>
-                            <li><a href="{{ url('PeerReviewPolicy') }}">Peer Review Policy</a></li>
-                            <li><a href="{{ url('OpenAccessPolicy') }}">Open Access Policy</a></li>
-                            <li><a href="{{ url('PrivacyPolicy') }}">Privacy Policy</a></li>
-                        </ul>
-                    </li>
-                    <li class="grs-dropdown">
-                        <a class="{{ request()->is('journals', 'journal-details/*', 'all_issues/*', 'issues/*', 'article/*') ? 'active' : '' }}" href="{{ url('journals') }}">Our Journals <i class="bi bi-chevron-down"></i></a>
+                        <a class="{{ request()->is('journals', 'journal-details/*', 'all_issues/*', 'issues/*', 'article/*', 'current-issue') ? 'active' : '' }}" href="{{ url('journals') }}">Our Journals <i class="bi bi-chevron-down"></i></a>
                         <ul>
                             @foreach ($navJournals ?? [] as $nj)
                                 <li><a href="{{ url('journal-details/' . $nj->slug) }}">{{ $nj->j_name }}</a></li>
@@ -101,27 +92,29 @@
                             <li><a href="{{ url('journals') }}"><strong>View all journals &rarr;</strong></a></li>
                         </ul>
                     </li>
+                    <li><a class="{{ request()->is('payment') ? 'active' : '' }}" href="{{ url('payment') }}">Payment</a></li>
+                    <li><a class="{{ request()->is('contactUs') ? 'active' : '' }}" href="{{ url('contactUs') }}">Contact Us</a></li>
                     <li class="grs-dropdown">
-                        <a class="{{ request()->is('authorGuidlines', 'ManuscriptPreparationGuidelines', 'APAStyle', 'Writingagoodresearchpaper', 'ProcessingFee', 'payment') ? 'active' : '' }}" href="{{ url('authorGuidlines') }}">For Authors <i class="bi bi-chevron-down"></i></a>
+                        <a class="{{ request()->is('authorGuidlines', 'peer-review-process', 'article-processing-charges', 'copyright-policy', 'OpenAccessPolicy') ? 'active' : '' }}" href="{{ url('authorGuidlines') }}">For Authors <i class="bi bi-chevron-down"></i></a>
                         <ul>
                             <li><a href="{{ url('authorGuidlines') }}">Author Guidelines</a></li>
-                            <li><a href="{{ url('ManuscriptPreparationGuidelines') }}">Manuscript Preparation</a></li>
-                            <li><a href="{{ url('APAStyle') }}">APA Style</a></li>
-                            <li><a href="{{ url('Writingagoodresearchpaper') }}">Writing a Good Research Paper</a></li>
-                            <li><a href="{{ url('ProcessingFee') }}">Publication Fee</a></li>
-                            <li><a href="{{ url('payment') }}">Payments</a></li>
+                            <li><a href="{{ url('peer-review-process') }}">Peer Review Process</a></li>
+                            <li><a href="{{ url('article-processing-charges') }}">Article Processing Charges</a></li>
+                            <li><a href="{{ url('copyright-policy') }}">Copyright Policy</a></li>
+                            <li><a href="{{ url('OpenAccessPolicy') }}">Open Access Policy</a></li>
                         </ul>
                     </li>
                     <li class="grs-dropdown">
-                        <a class="{{ request()->is('Join_editor', 'join_reviewer', 'editorsGuidlines', 'reviewersGuidlines') ? 'active' : '' }}" href="{{ url('Join_editor') }}">Join Us <i class="bi bi-chevron-down"></i></a>
+                        <a class="{{ request()->is('publication-ethics', 'terms-and-conditions', 'cancellation-refund-policy', 'correction-policy', 'plagiarism-policy', 'waiver-policy') ? 'active' : '' }}" href="{{ url('publication-ethics') }}">Publication Policies <i class="bi bi-chevron-down"></i></a>
                         <ul>
-                            <li><a href="{{ url('Join_editor') }}">Join as Editor</a></li>
-                            <li><a href="{{ url('join_reviewer') }}">Join as Reviewer</a></li>
-                            <li><a href="{{ url('editorsGuidlines') }}">Editor Guidelines</a></li>
-                            <li><a href="{{ url('reviewersGuidlines') }}">Reviewer Guidelines</a></li>
+                            <li><a href="{{ url('publication-ethics') }}">Publication Ethics</a></li>
+                            <li><a href="{{ url('terms-and-conditions') }}">Terms and Conditions</a></li>
+                            <li><a href="{{ url('cancellation-refund-policy') }}">Cancellation and Refund Policy</a></li>
+                            <li><a href="{{ url('correction-policy') }}">Correction Policy</a></li>
+                            <li><a href="{{ url('plagiarism-policy') }}">Plagiarism Policy</a></li>
+                            <li><a href="{{ url('waiver-policy') }}">Waiver Policy</a></li>
                         </ul>
                     </li>
-                    <li><a class="{{ request()->is('contactUs') ? 'active' : '' }}" href="{{ url('contactUs') }}">Contact Us</a></li>
                     <li class="d-xl-none"><a href="{{ url('manuscript') }}"><strong>Submit Manuscript &rarr;</strong></a></li>
                 </ul>
                 <div class="grs-cta-wrap d-none d-xl-block">

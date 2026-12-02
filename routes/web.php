@@ -26,6 +26,9 @@ use App\Http\Controllers\AdminSettingsController;
 Route::get('/', [IndexController::class, 'index']);
 
 Route::get('journals', [JournalController::class, 'journals']);
+Route::get('current-issue', [JournalController::class, 'currentIssue']);
+Route::get('current-issue/{slug}', [JournalController::class, 'currentIssue']);
+Route::get('submission-guidelines', [IndexController::class, 'authorGuidlines']);
 
 // /journal-details/{slug}/{section}  e.g. /journal-details/grsjmrs/editorial-board
 Route::get('journal-details/{slug}/{section?}', [JournalController::class, 'Journals_details'])
@@ -56,7 +59,7 @@ Route::get('contactUs', [IndexController::class, 'contactUs']);
 Route::get('conference' , [adminPanelController::class,'conference']);
 Route::get('PublicationEthicsandMalpracticeStatement', [IndexController::class, 'PublicationEthicsandMalpracticeStatement']);
 Route::get('ManuscriptPreparationGuidelines', [IndexController::class, 'ManuscriptPreparationGuidelines']);
-// Route::get('ResearchGuidelines', [IndexController::class, 'ResearchGuidelines']);
+Route::get('ResearchGuidelines', [IndexController::class, 'ResearchGuidelines']);
 Route::get('APAStyle', [IndexController::class, 'APAStyle']);
 Route::get('Writingagoodresearchpaper', [IndexController::class, 'Writingagoodresearchpaper']);
 Route::get('GoogleLanguageTranslator', [IndexController::class, 'GoogleLanguageTranslator']);
@@ -65,6 +68,15 @@ Route::get('PeerReviewPolicy', [IndexController::class, 'PeerReviewPolicy']);
 Route::get('OpenAccessPolicy', [IndexController::class, 'OpenAccessPolicy']);
 Route::get('ProcessingFee', [IndexController::class, 'ProcessingFee']);
 Route::get('PrivacyPolicy', [IndexController::class, 'PrivacyPolicy']);
+Route::get('peer-review-process', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'PeerReviewPolicy');
+Route::get('article-processing-charges', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'ProcessingFee');
+Route::get('publication-ethics', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'PublicationEthicsandMalpracticeStatement');
+Route::get('copyright-policy', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'CopyrightPolicy');
+Route::get('terms-and-conditions', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'TermsAndConditions');
+Route::get('cancellation-refund-policy', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'CancellationAndRefundPolicy');
+Route::get('correction-policy', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'CorrectionPolicy');
+Route::get('plagiarism-policy', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'PlagiarismPolicy');
+Route::get('waiver-policy', [IndexController::class, 'editablePolicyPage'])->defaults('type', 'WaiverPolicy');
 
 Route::get('/Join_editor', function () {
     return view('Join_editor');
@@ -168,6 +180,7 @@ Route::group(['middleware'=>['AuthCheck']], function(){
     // site settings (contact details, social links, homepage text)
     Route::get('site-settings', [AdminSettingsController::class, 'edit']);
     Route::post('site-settings', [AdminSettingsController::class, 'update']);
+    Route::get('payment-records', [AdminSettingsController::class, 'edit'])->name('admin.payment-records');
 
     // manuscript status change (moved here from routes/api.php so it requires login)
     Route::post('manuscript-status', [AdminSettingsController::class, 'updateManuscriptStatus']);
@@ -198,11 +211,15 @@ Route::get('makeSlug', [adminPanelController::class, 'makeSlug']);
 
 // paypal 
 Route::get('payment', [PayPalController::class, 'payment'])->name('paypal.payment');
-Route::get('paypal/checkout', [PayPalController::class, 'checkout'])->name('paypal.checkout');
+Route::post('paypal/order', [PayPalController::class, 'paypalOrder'])->name('paypal.order');
+Route::post('paypal/capture', [PayPalController::class, 'paypalCapture'])->name('paypal.capture');
 Route::get('paypal/success', [PayPalController::class, 'success'])->name('paypal.success');
 Route::get('paypal/cancel', [PayPalController::class, 'cancel'])->name('paypal.cancel');
 
-Route::post('/paypal/capture', [PayPalController::class, 'capture'])->name('paypal.capture');
+Route::post('/razorpay/create-order', [PayPalController::class, 'razorpayOrder'])->name('razorpay.order');
+Route::post('/razorpay/verify', [PayPalController::class, 'razorpayVerify'])->name('razorpay.verify');
+Route::post('/razorpay/webhook', [PayPalController::class, 'razorpayWebhook'])->name('razorpay.webhook');
+Route::post('/payment/manual', [PayPalController::class, 'manualPayment'])->name('payment.manual');
 
 
 

@@ -36,6 +36,7 @@ class JournalController extends Controller
      */
     const JOURNAL_SECTIONS = [
         'aims-scope'      => 'tab-aim',
+        'current-issue'   => 'tab-current-issue',
         'editorial-board' => 'tab-board',
         'archives'        => 'tab-archives',
         'indexing'        => 'tab-indexing',
@@ -75,6 +76,14 @@ class JournalController extends Controller
         ->where('j_id','=',$id)
         ->get();
 
+        $currentIssue = DB::table('issues')
+            ->join('volume', 'volume.id', '=', 'issues.v_id')
+            ->where('volume.j_id', $id)
+            ->where('issues.active', 1)
+            ->orderBy('issues.id', 'desc')
+            ->select('issues.id', 'issues.name', 'volume.id as volume_id', 'volume.name as volume_name')
+            ->first();
+
         $impact = DB::table('impact')->where('j_id', $id)->where('isActive', 1)->get();
         $certificates = DB::table('certificates')->where('j_id', $id)->where('isActive', 1)->get();
 
@@ -84,6 +93,7 @@ class JournalController extends Controller
             'ass_editors' => $ass_editors,
             'indexing' => $indexing,
             'volume' => $volume,
+            'currentIssue' => $currentIssue,
             'impact' => $impact,
             'certificates' => $certificates,
             'section' => $section,
@@ -146,6 +156,22 @@ class JournalController extends Controller
             'article' => $article,
             'indexed' => $indexed,
         ]);
+    }
+
+    /** Redirect to the newest active issue across the journals. */
+    function currentIssue($slug = null)
+    {
+        $issueId = DB::table('issues')
+            ->join('volume', 'volume.id', '=', 'issues.v_id')
+            ->join('journals', 'journals.j_id', '=', 'volume.j_id')
+            ->where('issues.active', 1)
+            ->where('journals.active', 1)
+            ->when($slug, function ($query) use ($slug) { $query->where('journals.slug', $slug); })
+            ->orderBy('issues.id', 'desc')
+            ->value('issues.id');
+
+        if ($issueId) return redirect('issues/' . $issueId);
+        return redirect($slug ? 'journal-details/' . $slug . '/archives' : 'journals');
     }
 
     function countDownload(Request $request){

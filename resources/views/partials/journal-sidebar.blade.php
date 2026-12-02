@@ -6,6 +6,7 @@
 @php
     $items = [
         'aims-scope'      => ['About Journal',   'bi-info-circle-fill',   'tab-aim'],
+        'current-issue'   => ['Current Issue',   'bi-journal-check',      'tab-current-issue'],
         'editorial-board' => ['Editorial Board', 'bi-people-fill',        'tab-board'],
         'archives'        => ['Archives',        'bi-archive-fill',       'tab-archives'],
         'indexing'        => ['Indexing',        'bi-bar-chart-line-fill','tab-indexing'],
@@ -24,7 +25,7 @@
                 <i class="bi {{ $icon }}"></i> {{ $label }} <i class="bi bi-chevron-right"></i>
             </a>
         @endforeach
-        <a class="grs-dash-link" href="{{ url('authorGuidlines') }}"><i class="bi bi-pencil-square"></i> Author Guidelines <i class="bi bi-chevron-right"></i></a>
+        <a class="grs-dash-link {{ request()->is('submission-guidelines', 'authorGuidlines') ? 'active' : '' }}" href="{{ url('submission-guidelines') }}"><i class="bi bi-pencil-square"></i> Submission Guidelines <i class="bi bi-chevron-right"></i></a>
         <a class="grs-dash-link" href="{{ url('about') }}"><i class="bi bi-bank2"></i> Publisher Details <i class="bi bi-chevron-right"></i></a>
     </div>
     <a class="grs-dash-foot" href="{{ url('manuscript') }}?journal={{ $journal->j_id }}"><i class="bi bi-send-fill"></i> Submit Your Manuscript</a>

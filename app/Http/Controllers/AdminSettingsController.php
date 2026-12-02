@@ -21,10 +21,12 @@ class AdminSettingsController extends Controller
     function edit()
     {
         $homeAssets = DB::table('home_assets')->where('active', 1)->first();
+        $payments = DB::table('payments')->orderBy('created_at', 'desc')->paginate(25);
 
         return view('adminpanel.site-settings', [
             'groups' => SiteSettings::definitions(),
             'homeAssets' => $homeAssets,
+            'payments' => $payments,
         ]);
     }
 
@@ -41,6 +43,9 @@ class AdminSettingsController extends Controller
                 default:      $rules[$key] = 'nullable|string|max:2000';
             }
         }
+        foreach (['payment_tax_percent' => 'nullable|numeric|min:0|max:100', 'paypal_enabled' => 'nullable|in:yes,no', 'paypal_mode' => 'nullable|in:sandbox,live', 'razorpay_enabled' => 'nullable|in:yes,no'] as $key => $rule) {
+            $rules[$key] = $rule;
+        }
         $request->validate($rules);
 
         $values = [];
@@ -53,6 +58,9 @@ class AdminSettingsController extends Controller
                 } elseif ($request->boolean('remove_' . $key)) {
                     $values[$key] = '';
                 }
+                continue;
+            }
+            if (in_array($key, ['paypal_client_secret', 'razorpay_key_secret', 'razorpay_webhook_secret'], true) && !$request->filled($key)) {
                 continue;
             }
             $values[$key] = trim((string) $request->input($key, ''));

@@ -10,6 +10,7 @@
     'Homepage Banner' => 'fa-image',
     'Homepage Sections' => 'fa-home',
     'Branding & Footer' => 'fa-copyright',
+    'Payments' => 'fa-credit-card',
   ];
 @endphp
 
@@ -18,6 +19,7 @@
   <div class="col-lg-3">
     <div class="ga-settings-nav">
       <a href="#logo-banner"><i class="fas fa-star"></i> Logo</a>
+      <a href="#payment-records"><i class="fas fa-receipt"></i> Payment records</a>
       @foreach ($groups as $group => $fields)
         <a href="#{{ Str::slug($group) }}"><i class="fas {{ $icons[$group] ?? 'fa-cog' }}"></i> {{ $group }}</a>
       @endforeach
@@ -74,7 +76,7 @@
                   @elseif ($def['type'] === 'textarea')
                     <textarea class="form-control" id="{{ $key }}" name="{{ $key }}" rows="{{ strlen($def['default']) > 120 ? 3 : 2 }}" placeholder="{{ $def['default'] }}">{{ $value }}</textarea>
                   @else
-                    <input type="{{ $def['type'] }}" class="form-control" id="{{ $key }}" name="{{ $key }}" value="{{ $value }}" placeholder="{{ $def['default'] ?: ($def['type'] === 'url' ? 'https://' : '') }}">
+                    <input type="{{ in_array($key, ['paypal_client_secret', 'razorpay_key_secret', 'razorpay_webhook_secret'], true) ? 'password' : $def['type'] }}" autocomplete="new-password" class="form-control" id="{{ $key }}" name="{{ $key }}" value="{{ in_array($key, ['paypal_client_secret', 'razorpay_key_secret', 'razorpay_webhook_secret'], true) ? '' : $value }}" placeholder="{{ in_array($key, ['paypal_client_secret', 'razorpay_key_secret', 'razorpay_webhook_secret'], true) && $saved ? 'Saved; leave blank to keep current value' : ($def['default'] ?: '') }}">
                   @endif
 
                   @if (!empty($def['help']))
@@ -94,6 +96,23 @@
         <button type="submit" class="btn ga-btn-gold"><i class="fas fa-save me-1"></i> Save settings</button>
       </div>
     </form>
+
+    <div class="ga-card mt-4" id="payment-records" style="scroll-margin-top: 90px">
+      <div class="ga-card-head"><h2><i class="fas fa-receipt"></i>Payment Records</h2></div>
+      <div class="ga-card-body table-responsive">
+        <table class="table table-striped align-middle">
+          <thead><tr><th>Date</th><th>Provider</th><th>Payer</th><th>Reference</th><th>Amount</th><th>Status</th><th>Details</th></tr></thead>
+          <tbody>
+          @forelse ($payments as $payment)
+            <tr><td>{{ $payment->created_at }}</td><td>{{ $payment->provider ?? 'PayPal' }}</td><td>{{ $payment->payer_name }}<br><small>{{ $payment->payer_email }}</small></td><td>{{ $payment->order_id }}<br><small>{{ $payment->payment_id }}</small></td><td>{{ $payment->currency ?? '' }} {{ $payment->amount ?? '' }}</td><td>{{ $payment->status }}</td><td><details><summary>View</summary>@if($payment->proof_path)<a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($payment->proof_path) }}" target="_blank" rel="noopener">Payment receipt</a>@endif<pre class="small text-wrap">{{ $payment->data }}</pre></details></td></tr>
+          @empty
+            <tr><td colspan="7" class="text-center text-muted">No payment records yet.</td></tr>
+          @endforelse
+          </tbody>
+        </table>
+        {{ $payments->links() }}
+      </div>
+    </div>
   </div>
 </div>
 @endsection
