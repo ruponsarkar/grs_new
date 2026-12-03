@@ -19,11 +19,14 @@
   --grs-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
+html { overflow-x: clip; }
 body.grs-body {
   font-family: var(--grs-sans);
   color: var(--grs-ink);
   background: var(--grs-bg);
   height: auto;
+  max-width: 100%;
+  overflow-x: clip;
 }
 /* :where() keeps specificity low so component rules below still win over these defaults */
 :where(body.grs-body) a { text-decoration: none; color: var(--grs-blue); }
@@ -111,7 +114,8 @@ main > .container, main > section.container { padding-top: 2.5rem; padding-botto
 .grs-nav .grs-dropdown > ul a:hover { background: var(--grs-bg); color: var(--grs-blue); }
 .grs-nav-toggle { display: none; background: none; border: 0; font-size: 2rem; color: var(--grs-navy); line-height: 1; }
 
-@media (max-width: 1199.98px) {
+/* The expanded navigation no longer fits comfortably below 1400px. */
+@media (max-width: 1399.98px) {
   .grs-nav-toggle { display: block; }
   .grs-nav { position: static; }
   .grs-nav > ul {
@@ -127,8 +131,10 @@ main > .container, main > section.container { padding-top: 2.5rem; padding-botto
     box-shadow: none; border-top: 0; display: none; padding: 0 0 0 1rem; min-width: 0;
   }
   .grs-nav .grs-dropdown.grs-open > ul { display: block; }
-  .grs-nav .grs-cta-wrap { display: none; }
   .grs-header .container { position: relative; }
+}
+@media (max-width: 1199.98px) {
+  .grs-nav .grs-cta-wrap { display: none; }
 }
 @media (max-width: 575.98px) {
   .grs-brand img { height: 48px; }

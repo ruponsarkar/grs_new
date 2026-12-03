@@ -5,6 +5,15 @@
 @php
   $isEdit = !empty($article);
   $v = function ($f) use ($article) { return old($f, $article->$f ?? ''); };
+  $authorRows = old('authors', $articleAuthors ?? [['author_name' => '', 'affiliation' => '', 'is_corresponding' => false]]);
+  $savedCorresponding = collect($authorRows)->search(function ($row) { return (bool) data_get($row, 'is_corresponding', false); });
+  $correspondingIndex = old('corresponding_author', $savedCorresponding === false ? null : $savedCorresponding);
+  $dateInput = function ($field) use ($v) {
+    $value = trim((string) $v($field));
+    if ($value === '' || preg_match('/^\d{4}$/', $value)) return '';
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) return $value;
+    try { return \Carbon\Carbon::parse($value)->format('Y-m-d'); } catch (\Throwable $e) { return ''; }
+  };
 @endphp
 
 <form action="{{ $action }}" method="post" enctype="multipart/form-data" class="ga-article-form">
@@ -20,10 +29,25 @@
         <label class="form-label" for="aName">Title <span class="text-danger">*</span></label>
         <input type="text" class="form-control" id="aName" name="name" value="{{ $v('name') }}" required maxlength="500">
       </div>
-      <div class="col-md-8">
-        <label class="form-label" for="aAuthors">Authors <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="aAuthors" name="aname" value="{{ $v('aname') }}" placeholder="Author One, Author Two" required maxlength="500">
-        <div class="ga-help">Separate authors with commas.</div>
+      <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between mb-2"><label class="form-label mb-0">Authors <span class="text-danger">*</span></label><button class="btn btn-sm btn-outline-primary" type="button" id="addArticleAuthor"><i class="fas fa-plus me-1"></i>Add author</button></div>
+        <input type="hidden" id="legacyArticleAuthors" name="aname" value="{{ $v('aname') }}">
+        <div id="articleAuthorsList">
+          @foreach ($authorRows as $index => $author)
+            <div class="row g-2 align-items-end mb-3 article-author-row border-bottom pb-3" data-author-row>
+              <div class="col-md-3"><label class="form-label small">Given name</label><input class="form-control author-name" name="authors[{{ $index }}][given_name]" value="{{ data_get($author, 'given_name', '') }}" maxlength="255" placeholder="Given name"></div>
+              <div class="col-md-3"><label class="form-label small">Family name</label><input class="form-control" name="authors[{{ $index }}][family_name]" value="{{ data_get($author, 'family_name', '') }}" maxlength="255" placeholder="Family name"></div>
+              <div class="col-md-3"><label class="form-label small">Country</label><input class="form-control" name="authors[{{ $index }}][country]" value="{{ data_get($author, 'country', '') }}" maxlength="100" placeholder="Country"></div>
+              <div class="col-md-3"><label class="form-check small mb-2"><input class="form-check-input" type="radio" name="corresponding_author" value="{{ $index }}" {{ (string) $correspondingIndex === (string) $index ? 'checked' : '' }}> Primary contact / corresponding</label></div>
+              <div class="col-md-8"><label class="form-label small">Affiliation(s)</label><input class="form-control" name="authors[{{ $index }}][affiliation]" value="{{ data_get($author, 'affiliation', '') }}" maxlength="2000" placeholder="Department, institution, city, country; second affiliation"></div>
+              <div class="col-md-3"><label class="form-label small">Email</label><input class="form-control" type="email" name="authors[{{ $index }}][email]" value="{{ data_get($author, 'email', '') }}" maxlength="255" placeholder="Optional"></div>
+              <div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger remove-author" aria-label="Remove author"><i class="fas fa-times"></i></button></div>
+            </div>
+          @endforeach
+        </div>
+        <div class="ga-help">Author fields follow OJS contributor metadata (given name, family name, affiliation, country, sequence, and primary contact). Separate multiple affiliations for one author with a semicolon. The primary contact is marked with an asterisk; repeated affiliations are numbered and grouped on the article page.</div>
+        @error('aname')<div class="text-danger small">{{ $message }}</div>@enderror
+        @error('authors')<div class="text-danger small">{{ $message }}</div>@enderror
       </div>
       <div class="col-md-4">
         <label class="form-label" for="aType">Article type</label>
@@ -64,7 +88,8 @@
       @foreach (['received' => 'Received', 'revised' => 'Revised', 'accepted' => 'Accepted', 'published_date' => 'Published'] as $f => $label)
         <div class="col-6 col-md-3">
           <label class="form-label" for="d_{{ $f }}">{{ $label }}</label>
-          <input type="text" class="form-control" id="d_{{ $f }}" name="{{ $f }}" value="{{ $v($f) }}" placeholder="15 Mar {{ date('Y') }}">
+          <input type="date" class="form-control" id="d_{{ $f }}" name="{{ $f }}" value="{{ $dateInput($f) }}">
+          @if ($isEdit && !$dateInput($f) && $v($f))<input type="hidden" name="legacy_{{ $f }}" value="{{ $v($f) }}">@endif
         </div>
       @endforeach
     </div>
@@ -107,3 +132,44 @@
     <button type="submit" class="btn ga-btn-gold"><i class="fas fa-save me-1"></i> {{ $isEdit ? 'Save article' : 'Add article' }}</button>
   </div>
 </form>
+
+@push('scripts')
+<script>
+(function () {
+  var list = document.getElementById('articleAuthorsList');
+  var add = document.getElementById('addArticleAuthor');
+  if (!list || !add) return;
+  var form = list.closest('form');
+  var nextIndex = Array.prototype.reduce.call(list.querySelectorAll('[data-author-row]'), function (max, row) {
+    var input = row.querySelector('.author-name');
+    var match = input && input.name.match(/authors\[(\d+)\]/);
+    return match ? Math.max(max, parseInt(match[1], 10) + 1) : max;
+  }, 0);
+  add.addEventListener('click', function () {
+    var index = nextIndex++;
+    var row = document.createElement('div');
+    row.className = 'row g-2 align-items-end mb-3 article-author-row border-bottom pb-3';
+    row.setAttribute('data-author-row', '');
+    row.innerHTML = '<div class="col-md-3"><label class="form-label small">Given name</label><input class="form-control author-name" name="authors[' + index + '][given_name]" maxlength="255" placeholder="Given name"></div>' +
+      '<div class="col-md-3"><label class="form-label small">Family name</label><input class="form-control" name="authors[' + index + '][family_name]" maxlength="255" placeholder="Family name"></div>' +
+      '<div class="col-md-3"><label class="form-label small">Country</label><input class="form-control" name="authors[' + index + '][country]" maxlength="100" placeholder="Country"></div>' +
+      '<div class="col-md-3"><label class="form-check small mb-2"><input class="form-check-input" type="radio" name="corresponding_author" value="' + index + '"> Primary contact / corresponding</label></div>' +
+      '<div class="col-md-8"><label class="form-label small">Affiliation(s)</label><input class="form-control" name="authors[' + index + '][affiliation]" maxlength="2000" placeholder="Department, institution, city, country; second affiliation"></div>' +
+      '<div class="col-md-3"><label class="form-label small">Email</label><input class="form-control" type="email" name="authors[' + index + '][email]" maxlength="255" placeholder="Optional"></div>' +
+      '<div class="col-md-1"><button type="button" class="btn btn-sm btn-outline-danger remove-author" aria-label="Remove author"><i class="fas fa-times"></i></button></div>';
+    list.appendChild(row);
+    row.querySelector('.author-name').focus();
+  });
+  list.addEventListener('click', function (event) {
+    var remove = event.target.closest('.remove-author');
+    if (remove) remove.closest('[data-author-row]').remove();
+  });
+  form.addEventListener('submit', function () {
+    var names = Array.prototype.map.call(list.querySelectorAll('[data-author-row]'), function (row) {
+      return [row.querySelector('[name$="[given_name]"]').value.trim(), row.querySelector('[name$="[family_name]"]').value.trim()].filter(Boolean).join(' ');
+    }).filter(Boolean);
+    document.getElementById('legacyArticleAuthors').value = names.join(', ');
+  });
+})();
+</script>
+@endpush

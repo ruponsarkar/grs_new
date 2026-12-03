@@ -24,6 +24,7 @@ use App\Http\Controllers\AdminSettingsController;
 // });
 
 Route::get('/', [IndexController::class, 'index']);
+Route::get('sitemap.xml', [JournalController::class, 'sitemap'])->name('sitemap');
 
 Route::get('journals', [JournalController::class, 'journals']);
 Route::get('current-issue', [JournalController::class, 'currentIssue']);
@@ -39,6 +40,8 @@ Route::get('issues/{id}', [journalController::class, 'allIssues']);
 
 Route::get('countDownload/{id}', [JournalController::class, 'countDownload']);
 
+// OJS-style native XML metadata for one article.
+Route::get('article/{slug}.xml', [JournalController::class, 'articleXml'])->where('slug', '[^/]+');
 Route::get('/search', [IndexController::class, 'search']);
 
 Route::get('manuscript', [IndexController::class, 'manuscript']);

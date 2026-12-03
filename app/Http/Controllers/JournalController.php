@@ -10,10 +10,82 @@ use App\Models\volumes;
 use App\Models\issue;
 use App\Models\articles;
 use App\Models\book;
+use Illuminate\Support\Facades\Schema;
 use DB;
 
 class JournalController extends Controller
 {
+
+    /** Dynamic XML sitemap for public site pages and published journal content. */
+    function sitemap()
+    {
+        $entries = collect([
+            ['url' => url('/'), 'lastmod' => null],
+            ['url' => url('/journals'), 'lastmod' => null],
+            ['url' => url('/current-issue'), 'lastmod' => null],
+            ['url' => url('/submission-guidelines'), 'lastmod' => null],
+            ['url' => url('/about'), 'lastmod' => null],
+            ['url' => url('/contactUs'), 'lastmod' => null],
+            ['url' => url('/payment'), 'lastmod' => null],
+        ]);
+
+        foreach (adminPanelController::pageTypes() as $page) {
+            $entries->push(['url' => url('/' . $page[1]), 'lastmod' => null]);
+        }
+
+        $journals = journal::where('active', 1)->get(['j_id', 'slug', 'updated_at']);
+        foreach ($journals as $journal) {
+            if (!$journal->slug) continue;
+            $entries->push([
+                'url' => url('/journal-details/' . $journal->slug),
+                'lastmod' => $journal->updated_at,
+            ]);
+            $entries->push([
+                'url' => url('/journal-details/' . $journal->slug . '/current-issue'),
+                'lastmod' => $journal->updated_at,
+            ]);
+        }
+
+        $issues = DB::table('issues')
+            ->join('volume', 'volume.id', '=', 'issues.v_id')
+            ->join('journals', 'journals.j_id', '=', 'volume.j_id')
+            ->where('issues.active', 1)
+            ->where('journals.active', 1)
+            ->select('issues.id', 'issues.updated_at')
+            ->distinct()
+            ->get();
+
+        foreach ($issues as $issue) {
+            $entries->push([
+                'url' => url('/issues/' . $issue->id),
+                'lastmod' => $issue->updated_at,
+            ]);
+        }
+
+        $articles = DB::table('article')
+            ->join('issues', 'issues.id', '=', 'article.i_id')
+            ->join('volume', 'volume.id', '=', 'issues.v_id')
+            ->join('journals', 'journals.j_id', '=', 'volume.j_id')
+            ->where('article.status', 1)
+            ->where('issues.active', 1)
+            ->where('journals.active', 1)
+            ->whereNotNull('article.slug')
+            ->select('article.slug', 'article.updated_at')
+            ->distinct()
+            ->get();
+
+        foreach ($articles as $article) {
+            $entries->push([
+                'url' => url('/article/' . $article->slug),
+                'lastmod' => $article->updated_at,
+            ]);
+        }
+
+        $entries = $entries->unique('url')->values();
+
+        return response()->view('exports.sitemap', compact('entries'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
 
     function journals(){
         $allJournals = journal::get()->where('active', 1);
@@ -184,6 +256,50 @@ class JournalController extends Controller
             // return redirect()->back();
     }
 
+    function articleXml($slug)
+    {
+        $article = DB::table('article')->where('slug', $slug)->first();
+        abort_if(!$article, 404);
+
+        $issue = DB::table('issues')->where('id', $article->i_id)->first();
+        $volume = $issue ? DB::table('volume')->where('id', $issue->v_id)->first() : null;
+        $journal = $volume ? DB::table('journals')->where('j_id', $volume->j_id)->first() : null;
+        abort_if(!$journal, 404);
+
+        $authors = Schema::hasTable('article_authors')
+            ? DB::table('article_authors')->where('article_id', $article->id)->orderBy('sort_order')->get()
+            : collect();
+
+        if ($authors->isEmpty()) {
+            $authors = collect(array_filter(array_map('trim', explode(',', (string) $article->aname)), 'strlen'))
+                ->values()->map(function ($name, $index) {
+                    $parts = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+                    $familyName = count($parts) > 1 ? array_pop($parts) : '';
+                    return (object) [
+                        'id' => $index + 1,
+                        'author_name' => $name,
+                        'given_name' => implode(' ', $parts) ?: $name,
+                        'family_name' => $familyName,
+                        'affiliation' => null,
+                        'email' => null,
+                        'country' => null,
+                        'is_corresponding' => false,
+                    ];
+                });
+        }
+
+        $publicationDate = null;
+        if ($article->published_date) {
+            try { $publicationDate = \Carbon\Carbon::parse($article->published_date)->format('Y-m-d'); }
+            catch (\Throwable $e) { $publicationDate = null; }
+        }
+        $primaryContact = $authors->first(function ($author) { return !empty($author->is_corresponding); });
+        $primaryContactId = $primaryContact ? $primaryContact->id : null;
+
+        return response()->view('exports.article-ojs-xml', compact('article', 'issue', 'volume', 'journal', 'authors', 'publicationDate', 'primaryContactId'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
     function article($slug){
         // Fetched separately so same-named columns (id, name, slug, language…) don't overwrite each other
         $article = DB::table('article')->where('slug', $slug)->first();
@@ -204,9 +320,13 @@ class JournalController extends Controller
             ->limit(5)
             ->get();
 
+        $articleAuthors = Schema::hasTable('article_authors')
+            ? DB::table('article_authors')->where('article_id', $article->id)->orderBy('sort_order')->get()
+            : collect();
+
         $indexed = DB::table('indexing')->where('j_id', $journal->j_id)->exists();
 
-        return view('viewArticle', compact('article', 'issue', 'volume', 'journal', 'related', 'indexed'));
+        return view('viewArticle', compact('article', 'issue', 'volume', 'journal', 'related', 'indexed', 'articleAuthors'));
     }
     
 

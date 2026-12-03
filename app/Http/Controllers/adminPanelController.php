@@ -608,6 +608,62 @@ class adminPanelController extends Controller
         return back()->with('message', 'Issue "' . $request->name . '" added.');
     }
 
+    private function normalizedArticleAuthors(Request $request)
+    {
+        $rows = [];
+        foreach ((array) $request->input('authors', []) as $index => $author) {
+            $givenName = trim(strip_tags((string) ($author['given_name'] ?? '')));
+            $familyName = trim(strip_tags((string) ($author['family_name'] ?? '')));
+            $name = trim($givenName . ' ' . $familyName);
+            if ($name === '') $name = trim(strip_tags((string) ($author['name'] ?? '')));
+            if ($name === '') continue;
+            if ($givenName === '' && $familyName === '') {
+                $parts = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY);
+                $familyName = count($parts) > 1 ? array_pop($parts) : '';
+                $givenName = implode(' ', $parts) ?: $name;
+            }
+            $rows[] = [
+                'author_name' => $name,
+                'given_name' => $givenName,
+                'family_name' => $familyName,
+                'affiliation' => trim(strip_tags((string) ($author['affiliation'] ?? ''))),
+                'email' => trim((string) ($author['email'] ?? '')),
+                'country' => trim(strip_tags((string) ($author['country'] ?? ''))),
+                'input_index' => (string) $index,
+            ];
+        }
+        return $rows;
+    }
+
+    private function saveArticleAuthors($articleId, array $authors, $correspondingIndex = null)
+    {
+        DB::table('article_authors')->where('article_id', $articleId)->delete();
+        $now = now();
+        foreach ($authors as $order => $author) {
+            DB::table('article_authors')->insert([
+                'article_id' => $articleId,
+                'author_name' => $author['author_name'],
+                'given_name' => $author['given_name'],
+                'family_name' => $author['family_name'] !== '' ? $author['family_name'] : null,
+                'affiliation' => $author['affiliation'] !== '' ? $author['affiliation'] : null,
+                'email' => $author['email'] !== '' ? $author['email'] : null,
+                'country' => $author['country'] !== '' ? $author['country'] : null,
+                'is_corresponding' => $author['input_index'] === (string) $correspondingIndex,
+                'primary_contact' => $author['input_index'] === (string) $correspondingIndex,
+                'sort_order' => $order,
+                'seq' => $order,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
+    }
+
+    private function normalizedArticleDate($value, $legacyValue = null)
+    {
+        if (!$value) return $legacyValue ?: null;
+        return \Carbon\Carbon::parse($value)->format('Y-m-d');
+    }
+
     function addArticle(Request $request, $id)
     {
         $v_id = issue::where('id', $id)->firstOrFail();
@@ -617,7 +673,9 @@ class adminPanelController extends Controller
         $article = articles::where('i_id', $id)
             ->where('status', '=', 1)->orderBy('id', 'desc')->get();
 
-        return view('adminpanel.add-article', ['v_id' => $v_id, 'issue' => $v_id, 'volume' => $volume, 'journal' => $journal, 'article' => $article, 'id' => $id]);
+        $articleAuthors = [['author_name' => '', 'given_name' => '', 'family_name' => '', 'affiliation' => '', 'email' => '', 'country' => '', 'is_corresponding' => false]];
+
+        return view('adminpanel.add-article', ['v_id' => $v_id, 'issue' => $v_id, 'volume' => $volume, 'journal' => $journal, 'article' => $article, 'articleAuthors' => $articleAuthors, 'id' => $id]);
     }
 
 
@@ -625,12 +683,34 @@ class adminPanelController extends Controller
     {
         $request->validate([
             'name' => 'required|max:500',
-            'aname' => 'required|max:500',
+            'aname' => 'nullable|max:500',
+            'authors' => 'nullable|array|max:50',
+            'authors.*' => 'array',
+            'authors.*.name' => 'nullable|string|max:255',
+            'authors.*.given_name' => 'nullable|string|max:255',
+            'authors.*.family_name' => 'nullable|string|max:255',
+            'authors.*.affiliation' => 'nullable|string|max:2000',
+            'authors.*.email' => 'nullable|email|max:255',
+            'authors.*.country' => 'nullable|string|max:100',
+            'corresponding_author' => 'nullable|integer|min:0|max:49',
+            'received' => 'nullable|date',
+            'revised' => 'nullable|date',
+            'accepted' => 'nullable|date',
+            'published_date' => 'nullable|date',
             'designation' => 'max:500',
             'doi' => 'max:50',
             'page' => 'max:100',
             'file' => 'required|mimes:pdf,docx',
         ]);
+
+        $authorRows = $this->normalizedArticleAuthors($request);
+        if (!$authorRows && !trim((string) $request->aname)) {
+            return back()->withErrors(['aname' => 'Add at least one author.'])->withInput();
+        }
+        foreach ($authorRows as $author) {
+            if ($author['given_name'] === '') return back()->withErrors(['authors' => 'Enter a given name for every author.'])->withInput();
+        }
+        $legacyAuthorNames = $authorRows ? implode(', ', array_column($authorRows, 'author_name')) : strip_tags($request->aname);
 
 
         $namewithextension = $request->file->getClientOriginalName();
@@ -658,14 +738,14 @@ class adminPanelController extends Controller
         $articles->cited_by = $request->cited_by;
         $articles->language = $request->language;
         $articles->licence = $request->licence;
-        $articles->received = $request->received;
-        $articles->revised = $request->revised;
-        $articles->accepted = $request->accepted;
+        $articles->received = $this->normalizedArticleDate($request->received);
+        $articles->revised = $this->normalizedArticleDate($request->revised);
+        $articles->accepted = $this->normalizedArticleDate($request->accepted);
 
 
         $articles->slug = $slug;
-        $articles->aname = strip_tags($request->aname);
-        $articles->published_date = $request->published_date;
+        $articles->aname = $legacyAuthorNames;
+        $articles->published_date = $this->normalizedArticleDate($request->published_date);
         $articles->googleScholar = $request->googleScholar;
         $articles->abstract = $request->abstract;
         $articles->keywords = $request->keywords;
@@ -679,7 +759,10 @@ class adminPanelController extends Controller
 
         $articles->ip_address = \Request::ip();
 
-        $articles->save();
+        DB::transaction(function () use ($articles, $authorRows, $request) {
+            $articles->save();
+            $this->saveArticleAuthors($articles->id, $authorRows, $request->input('corresponding_author'));
+        });
         $request->file->move(base_path('public_html/assets/articles/'), $file);
 
 
@@ -696,7 +779,21 @@ class adminPanelController extends Controller
         $volume = $issue ? volumes::where('id', $issue->v_id)->first() : null;
         $journal = $volume ? journal::where('j_id', $volume->j_id)->first() : null;
 
-        return view('adminpanel.update-article', ['articles' => $article, 'issue' => $issue, 'volume' => $volume, 'journal' => $journal]);
+        $articleAuthors = DB::table('article_authors')->where('article_id', $article->id)->orderBy('sort_order')->get()->all();
+        if (!$articleAuthors) {
+            $articleAuthors = array_map(function ($name) {
+                return (object) ['author_name' => trim($name), 'given_name' => '', 'family_name' => '', 'affiliation' => '', 'email' => '', 'country' => '', 'is_corresponding' => false];
+            }, array_filter(array_map('trim', explode(',', (string) $article->aname)), 'strlen'));
+        }
+        foreach ($articleAuthors as $author) {
+            if (!empty($author->given_name) || !empty($author->family_name)) continue;
+            $parts = preg_split('/\s+/', trim((string) $author->author_name), -1, PREG_SPLIT_NO_EMPTY);
+            $author->family_name = count($parts) > 1 ? array_pop($parts) : '';
+            $author->given_name = implode(' ', $parts) ?: trim((string) $author->author_name);
+        }
+        if (!$articleAuthors) $articleAuthors = [(object) ['author_name' => '', 'given_name' => '', 'family_name' => '', 'affiliation' => '', 'email' => '', 'country' => '', 'is_corresponding' => false]];
+
+        return view('adminpanel.update-article', ['articles' => $article, 'issue' => $issue, 'volume' => $volume, 'journal' => $journal, 'articleAuthors' => $articleAuthors]);
     }
 
     function updateArticleData(Request $request, $id)
@@ -704,12 +801,33 @@ class adminPanelController extends Controller
 
         $request->validate([
             'name' => 'required|max:500',
-            'aname' => 'required|max:500',
+            'aname' => 'nullable|max:500',
+            'authors' => 'nullable|array|max:50',
+            'authors.*' => 'array',
+            'authors.*.name' => 'nullable|string|max:255',
+            'authors.*.given_name' => 'nullable|string|max:255',
+            'authors.*.family_name' => 'nullable|string|max:255',
+            'authors.*.affiliation' => 'nullable|string|max:2000',
+            'authors.*.email' => 'nullable|email|max:255',
+            'authors.*.country' => 'nullable|string|max:100',
+            'corresponding_author' => 'nullable|integer|min:0|max:49',
+            'received' => 'nullable|date',
+            'revised' => 'nullable|date',
+            'accepted' => 'nullable|date',
+            'published_date' => 'nullable|date',
             'designation' => 'max:500',
             'doi' => 'max:50',
             'page' => 'max:100',
             'file' => 'mimes:pdf,docx',
         ]);
+        $authorRows = $this->normalizedArticleAuthors($request);
+        if (!$authorRows && !trim((string) $request->aname)) {
+            return back()->withErrors(['aname' => 'Add at least one author.'])->withInput();
+        }
+        foreach ($authorRows as $author) {
+            if ($author['given_name'] === '') return back()->withErrors(['authors' => 'Enter a given name for every author.'])->withInput();
+        }
+        $legacyAuthorNames = $authorRows ? implode(', ', array_column($authorRows, 'author_name')) : strip_tags($request->aname);
         if ($request->file) {
 
             $namewithextension = $request->file->getClientOriginalName();
@@ -723,23 +841,23 @@ class adminPanelController extends Controller
 
         $updateArticle = articles::find($id);
         $updateArticle->name = strip_tags($request->name);
-        $updateArticle->aname = strip_tags($request->aname);
+        $updateArticle->aname = $legacyAuthorNames;
 
 
         $updateArticle->sr_no = $request->sr_no;
         $updateArticle->cited_by = $request->cited_by;
         $updateArticle->language = $request->language;
         $updateArticle->licence = $request->licence;
-        $updateArticle->received = $request->received;
-        $updateArticle->revised = $request->revised;
-        $updateArticle->accepted = $request->accepted;
+        $updateArticle->received = $this->normalizedArticleDate($request->received, $request->input('legacy_received'));
+        $updateArticle->revised = $this->normalizedArticleDate($request->revised, $request->input('legacy_revised'));
+        $updateArticle->accepted = $this->normalizedArticleDate($request->accepted, $request->input('legacy_accepted'));
         $updateArticle->abstract = $request->abstract;
 
 
 
 
         $updateArticle->designation = strip_tags($request->designation);
-        $updateArticle->published_date = $request->published_date;
+        $updateArticle->published_date = $this->normalizedArticleDate($request->published_date, $request->input('legacy_published_date'));
         $updateArticle->googleScholar = $request->googleScholar;
         $updateArticle->keywords = $request->keywords;
         $updateArticle->doi = strip_tags($request->doi);
@@ -751,7 +869,10 @@ class adminPanelController extends Controller
 
         $updateArticle->ip_address = \Request::ip();
 
-        $updateArticle->update();
+        DB::transaction(function () use ($updateArticle, $authorRows, $request) {
+            $updateArticle->save();
+            $this->saveArticleAuthors($updateArticle->id, $authorRows, $request->input('corresponding_author'));
+        });
         if ($request->file) {
             $request->file->move(base_path('public_html/assets/articles/'), $file);
         }
@@ -953,7 +1074,7 @@ class adminPanelController extends Controller
         return [
             'about'   => ['About Us', 'about'],
             'contact' => ['Contact Us', 'contactUs'],
-            'author'  => ['Author Guidelines', 'authorGuidlines'],
+            'author'  => ['Submission Guidelines', 'submission-guidelines'],
             'editor'  => ['Editor Guidelines', 'editorsGuidlines'],
             'reviewer'=> ['Reviewer Guidelines', 'reviewersGuidlines'],
             'PeerReviewPolicy' => ['Peer Review Process', 'peer-review-process'],
