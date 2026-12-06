@@ -24,7 +24,9 @@ class CreateArticleAuthorsTable extends Migration
             $table->unsignedInteger('sort_order')->default(0);
             $table->unsignedInteger('seq')->default(0);
             $table->timestamps();
-            $table->foreign('article_id')->references('id')->on('article')->onDelete('cascade');
+            // The legacy `article.id` column differs in type across deployed
+            // databases, so a foreign key cannot be created consistently.
+            // Keep the indexed article ID; the application manages these rows.
             $table->index(['article_id', 'sort_order']);
         });
     }
