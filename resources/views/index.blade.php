@@ -157,7 +157,7 @@
                                 <input type="text" id="query" placeholder="Enter manuscript ID" class="form-control" required>
                                 <button type="submit" class="grs-btn grs-btn-navy grs-btn-sm">Search</button>
                             </form>
-                            <div id="result"></div>
+                            <div id="result" aria-live="polite" aria-atomic="true"></div>
                         </div>
                     </div>
 
@@ -210,41 +210,77 @@
             e.preventDefault();
             const query = document.getElementById('query').value;
             const resultContainer = document.querySelector('#result');
-            const addField = (label, value) => {
-                const field = document.createElement('div');
-                field.className = 'result-field';
-                const strong = document.createElement('strong');
-                strong.textContent = label + ': ';
-                field.appendChild(strong);
-                field.appendChild(document.createTextNode(value ?? ''));
-                resultContainer.appendChild(field);
-                return field;
+            const renderMessage = (icon, message, className = '') => {
+                resultContainer.replaceChildren();
+                const notice = document.createElement('div');
+                notice.className = 'grs-track-notice ' + className;
+                const symbol = document.createElement('i');
+                symbol.className = 'bi ' + icon;
+                symbol.setAttribute('aria-hidden', 'true');
+                const text = document.createElement('span');
+                text.textContent = message;
+                notice.append(symbol, text);
+                resultContainer.appendChild(notice);
             };
+
+            renderMessage('bi-hourglass-split', 'Looking up your manuscript…', 'is-loading');
 
             axios.get('/api/search', { params: { query } })
                 .then(response => {
                     const result = response.data;
-                    resultContainer.innerHTML = '';
                     if (result && Object.keys(result).length) {
                         const statuses = { 0: 'Accepted', 1: 'Draft', 2: 'Published', 3: 'Rejected' };
-                        addField('Manuscript ID', result.muuid);
-                        addField('Status', statuses[result.status] ?? '');
-                        addField('Date', result.date);
+                        const status = statuses[result.status] ?? 'Under review';
+                        const card = document.createElement('div');
+                        card.className = 'grs-track-result';
+
+                        const heading = document.createElement('div');
+                        heading.className = 'grs-track-result-head';
+                        const title = document.createElement('div');
+                        title.className = 'grs-track-result-title';
+                        const titleIcon = document.createElement('i');
+                        titleIcon.className = 'bi bi-file-earmark-text-fill';
+                        const titleText = document.createElement('span');
+                        titleText.textContent = 'Manuscript details';
+                        title.append(titleIcon, titleText);
+
+                        const badge = document.createElement('span');
+                        badge.className = 'grs-track-status status-' + String(result.status);
+                        badge.textContent = status;
+                        heading.append(title, badge);
+                        card.appendChild(heading);
+
+                        const details = document.createElement('dl');
+                        details.className = 'grs-track-details';
+                        [[ 'Manuscript ID', result.muuid, 'bi-hash' ], [ 'Submitted on', result.date, 'bi-calendar3' ]].forEach(([label, value, icon]) => {
+                            const item = document.createElement('div');
+                            item.className = 'grs-track-detail';
+                            const term = document.createElement('dt');
+                            const termIcon = document.createElement('i');
+                            termIcon.className = 'bi ' + icon;
+                            termIcon.setAttribute('aria-hidden', 'true');
+                            term.append(termIcon, document.createTextNode(label));
+                            const description = document.createElement('dd');
+                            description.textContent = value ?? '—';
+                            item.append(term, description);
+                            details.appendChild(item);
+                        });
+                        card.appendChild(details);
+
                         const link = document.createElement('a');
                         link.href = "{{ url('view-manuscript') }}/" + result.muuid;
-                        link.textContent = 'View File';
-                        const f = document.createElement('div');
-                        f.className = 'result-field';
-                        f.appendChild(link);
-                        resultContainer.appendChild(f);
+                        link.className = 'grs-btn grs-btn-navy grs-btn-sm grs-track-file-link';
+                        link.innerHTML = '<i class="bi bi-file-earmark-arrow-down-fill" aria-hidden="true"></i> View submitted file';
+                        card.appendChild(link);
+                        resultContainer.replaceChildren(card);
                     } else {
-                        const f = document.createElement('div');
-                        f.className = 'result-field';
-                        f.textContent = 'No result found.';
-                        resultContainer.appendChild(f);
+                        renderMessage('bi-search', 'No manuscript was found with that ID.', 'is-empty');
                     }
                 })
-                .catch(error => console.error('Error fetching search results:', error));
+                .catch(error => {
+                    console.error('Error fetching search results:', error);
+                    renderMessage('bi-exclamation-circle', 'We could not look up the manuscript. Please try again.', 'is-error');
+                });
         });
 
         function onDowload(id) {

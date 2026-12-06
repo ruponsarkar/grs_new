@@ -64,10 +64,11 @@ class IndexController extends Controller
         return view('manuscript', ['journals'=>$journals]);
     }
 
-    function viewmanuscript(Request $request , $id){ 
-        $manuStatus = manuscript_status::where('muuid' , $id)->get();
+    function viewmanuscript(Request $request , $id){
+        $manuStatus = manuscript_status::where('muuid', $id)->orderBy('id')->get();
+        abort_if($manuStatus->isEmpty(), 404);
 
-        $getManufullDetails = manuscripts::where('muuid',   $manuStatus[0]->muuid)->first();
+        $getManufullDetails = manuscripts::where('muuid', $id)->firstOrFail();
         return view('view-manuscript', ['manudata'=>$manuStatus, 'getManufullDetails'=>$getManufullDetails]);
         // return redirect()->back();
     }
