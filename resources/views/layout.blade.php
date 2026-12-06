@@ -15,7 +15,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="{{ url('assets/img/favicon.png') }}" rel="icon">
+    <link rel="icon" href="{{ url('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('favicon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url('apple-touch-icon.png') }}">
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="GRS Publisher" />

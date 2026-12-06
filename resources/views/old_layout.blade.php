@@ -6,7 +6,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Favicons -->
-    <link href="assets/img/favicon.png" rel="icon">
+    <link rel="icon" href="{{ url('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('favicon-32.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url('apple-touch-icon.png') }}">
     <!--<link href="assets/img/apple-touch-icon.jpg" rel="apple-touch-icon">-->
 
 

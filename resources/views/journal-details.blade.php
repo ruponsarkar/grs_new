@@ -100,7 +100,8 @@
                                     <div class="tab-content">
 
                                         <div class="tab-pane fade {{ $section === 'aims-scope' ? 'show active' : '' }}" id="tab-aim" role="tabpanel">
-                                            <h3>Aims &amp; Scope</h3>
+                                            {{-- <h3>Aims &amp; Scope</h3> --}}
+                                            <h3>About journal</h3>
                                             <div class="grs-prose">{!! $Journal_details->aim_and_scope !!}</div>
                                         </div>
 
