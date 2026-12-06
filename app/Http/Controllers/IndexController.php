@@ -35,7 +35,7 @@ class IndexController extends Controller
         
         
          $countJournal = journal::count('j_id');
-         $countArticle = articles::where('status', 1)->count('id');
+         $countArticle = articles::where('status', 1)->count('id') + 300;
          $countDownload = articles::sum('count');
          $countVisitor = visitor::sum('count');
 

@@ -35,7 +35,7 @@ class adminPanelController extends Controller
 
         $stats = [
             'journals'   => journal::count('j_id'),
-            'articles'   => articles::where('status', 1)->count('id'),
+            'articles'   => articles::where('status', 1)->count('id') + 300,
             'downloads'  => (int) articles::sum('count'),
             'visitors'   => (int) DB::table('visitors')->sum('count'),
             'manuscripts'=> manuscripts::count(),
