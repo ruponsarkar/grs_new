@@ -1,315 +1,79 @@
 @extends('layout')
-@section('title', 'Payment')
+@section('title', 'Payments')
 @section('content')
-
-    <div class="container py-3 ">
-
-        <div class="row">
-            <div class="col-md-6">
-                <div class="card p-3">
-
-                    <h3>
-                        Foreign Authors
-                    </h3>
-                    <p>
-                        Foreign authors can conveniently pay their processing fees online in USD using methods such as
-                        PayPal,
-                        Credit Card, or Debit Card.
-                    </p>
-                    <div>
-                        <select name="" id="selectedUSD" onchange="changeUSD()" class="form-control">
-                            <option value="">-select-</option>
-                             <option value="10">$10 USD</option>
-                            <option value="20">$20 USD</option>
-                            <option value="30">$30 USD</option>
-                            <option value="50">$50 USD</option>
-                            <option value="75">$75 USD</option>
-                            <option value="100">$100 USD</option>
-                            <option value="150">$150 USD</option>
-                            <option value="200">$200 USD</option>
-                        </select>
-
-                        <div class="py-2">
-                            <button class="btn btn-warning" data-toggle="modal" data-target="#exampleModalCenter">Pay
-                                Now</button>
-                        </div>
-
-                        <div>
-                            <strong>
-                                To make a payment, please follow these steps:
-                            </strong>
-
-                            <div>
-
-                                1. Select the required Payment Option and Fee.
-                            </div>
-                            <div>
-
-                                2. Click "Pay now" and proceed to the required payment option.
-                            </div>
-                            <div>
-
-                                3. Check your payable amount and taxes
-                            </div>
-                            <div>
-
-                                4. Click on PayPal Button and make payment. If you're using a Credit Card or Debit Card
-                                click on "Debit or Credit Card"
-                            </div>
-                            <div>
-                                This process will guide you through the payment and checkout procedure for your transaction.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="card p-3">
-                    <h3>
-
-                        Payment: (Bank Details) -
-                    </h3>
-
-                    <div>
-
-                        Bank Name: - <strong> State bank of India</strong>
-                    </div>
-                    <div>
-
-                        Account number: - <strong> 43358729141</strong>
-                    </div>
-
-                    <div>
-
-                        IFSC Code: - <strong> SBIN0002065</strong>
-                    </div>
-                    {{-- <div>
-
-                        Swift code:-<strong> PUNBINBBMGI</strong>
-                    </div> --}}
-                    <div>
-
-                        Holder Name:- <strong> Mr. Suhel Alom Laskar</strong>
-                    </div>
-
-
-                </div>
+@php
+  $S = \App\Support\SiteSettings::class;
+  $inr = array_filter(array_map('trim', explode(',', $S::get('payment_amounts_inr', ''))), 'strlen');
+  $usd = array_filter(array_map('trim', explode(',', $S::get('payment_amounts_usd', ''))), 'strlen');
+  $paypal = $S::get('paypal_enabled') === 'yes' && $S::secureValue('paypal_client_id') && $S::secureValue('paypal_client_secret');
+  $razorpay = $S::get('razorpay_enabled') === 'yes' && $S::secureValue('razorpay_key_id') && $S::secureValue('razorpay_key_secret');
+  $hasBank = $S::get('bank_name') || $S::get('bank_account_number');
+  $hasQr = $S::get('payment_qr');
+@endphp
+<section class="py-5" style="background:#f6f8fb;min-height:60vh">
+  <div class="container">
+    <div class="text-center mb-4"><span class="text-uppercase text-warning fw-bold">Secure payment</span><h1 class="mt-2">Publication fee payment</h1><p class="text-muted">Choose a payment method and amount. Keep your manuscript ID available.</p></div>
+    @if (session('payment_message'))<div class="alert alert-success">{{ session('payment_message') }}</div>@endif
+    @if ($errors->any())<div class="alert alert-danger">Please review the form: {{ $errors->first() }}</div>@endif
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <h2 class="h4 mb-3">Online payment</h2>
+          @if ($paypal || $razorpay)
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><label class="form-label" for="payer-name">Name</label><input class="form-control" id="payer-name" maxlength="150" autocomplete="name"></div>
+            <div class="col-md-4"><label class="form-label" for="payer-email">Email</label><input class="form-control" id="payer-email" type="email" autocomplete="email"></div>
+            <div class="col-md-4"><label class="form-label" for="manuscript-id">Manuscript ID</label><input class="form-control" id="manuscript-id" maxlength="100"></div>
+          </div>
+          @endif
+          @if ($paypal)
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3"><div class="fw-semibold">PayPal</div><span class="badge text-bg-light">USD only</span></div>
+            <label class="form-label" for="paypal-amount">Fee amount (USD)</label>
+            <select id="paypal-amount" class="form-select mb-3"><option value="">Select amount</option>@foreach ($usd as $fee)<option value="{{ $fee }}">${{ $fee }} USD</option>@endforeach</select>
+            <div id="paypal-button-container"></div>
+          </div>
+          @endif
+          @if ($razorpay)
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-semibold mb-3">Razorpay</div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6"><label class="form-label" for="razorpay-currency">Currency</label><select id="razorpay-currency" class="form-select"><option value="INR">Indian Rupee (INR)</option><option value="USD">US Dollar (USD)</option></select></div>
+              <div class="col-sm-6"><label class="form-label" for="razorpay-amount">Fee amount</label><select id="razorpay-amount" class="form-select"><option value="">Select amount</option></select></div>
             </div>
-
-
-            <div class="col-md-6">
-                <div class="card p-3">
-
-                    <h3>
-                        Indian Authors
-                    </h3>
-                    <p>
-                        Pay online in INR (PayUmoney, UPI, GPay)
-                    </p>
-                    <div>
-                        <img src="qr.jpg" class="col-10" alt="">
-                    </div>
-                </div>
-            </div>
-
-
-            {{-- modal  --}}
-
-            <!-- Button trigger modal -->
-            {{-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModalCenter">
-                Launch demo modal
-            </button> --}}
-
-            <!-- Modal -->
-            <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog"
-                aria-labelledby="exampleModalCenterTitle" aria-hidden="true" style="z-index: 9999999;">
-                <div class="modal-dialog modal-dialog-centered" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLongTitle">Paymet details</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div>
-                                <div class="row pb-5">
-                                    <div class="col-6"><strong> Proccessing Fees:</strong></div>
-                                    <div class="col-6 text-end px-3"><strong> $<span id="proccessingFees"></span> USD
-                                        </strong></div>
-                                    <div class="col-6"><strong> Tax:</strong></div>
-                                    <div class="col-6 text-end px-3"><strong> $<span id="tax"></span> USD </strong>
-                                    </div>
-                                    <hr class="m-0 p-0">
-                                    <div class="col-6"><strong> Total:</strong></div>
-                                    <div class="col-6 text-end px-3"><strong> $<span id="total"></span> USD </strong>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {{-- <form action="paypal/checkout"> --}}
-
-                            <input type="hidden" value="" name="amount" id="amount">
-
-                            {{-- <div class="modal-footer"> --}}
-                                {{-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> --}}
-                                {{-- <button type="submit" class="btn btn-primary">Pay Now</button> --}}
-                                <div class="m-4 p-3">
-                                    <div id="paypal-button-container"></div>
-                                </div>
-                            {{-- </div> --}}
-
-
-                        {{-- </form> --}}
-                    </div>
-                </div>
-            </div>
-
-
-            {{-- modal  --}}
-
-        </div>
+            <button class="btn btn-outline-primary" id="razorpay-pay" type="button">Continue with Razorpay</button>
+          </div>
+          @endif
+          @if (!$paypal && !$razorpay)<div class="alert alert-info mb-0">Online payment is currently unavailable. Please use bank transfer or QR payment below.</div>@endif
+          @if ((float)$S::get('payment_tax_percent', '0') > 0)<p class="small text-muted mb-0">{{ $S::get('payment_tax_percent') }}% tax is added at checkout.</p>@endif
+        </div></div>
+        @if ($hasBank || $hasQr)
+        <div class="card border-0 shadow-sm mt-4"><div class="card-body p-4"><h2 class="h4 mb-3">Bank transfer or QR payment</h2>
+          @if ($hasBank)<div class="row g-2 small mb-3"><div class="col-5 text-muted">Bank</div><div class="col-7 fw-semibold">{{ $S::get('bank_name') }}</div><div class="col-5 text-muted">Account holder</div><div class="col-7 fw-semibold">{{ $S::get('bank_account_name') }}</div><div class="col-5 text-muted">Account number</div><div class="col-7 fw-semibold">{{ $S::get('bank_account_number') }}</div><div class="col-5 text-muted">IFSC</div><div class="col-7 fw-semibold">{{ $S::get('bank_ifsc') }}</div>@if($S::get('bank_swift'))<div class="col-5 text-muted">SWIFT</div><div class="col-7 fw-semibold">{{ $S::get('bank_swift') }}</div>@endif</div>@endif
+          @if ($hasQr)<div class="text-center mb-3"><img src="{{ url('assets/homeAssets/' . $S::get('payment_qr')) }}" alt="Payment QR code" style="max-width:260px;width:100%"></div>@endif
+          @if($S::get('bank_instructions'))<p class="text-muted">{{ $S::get('bank_instructions') }}</p>@endif
+          @if($S::get('payment_instructions'))<p>{{ $S::get('payment_instructions') }}</p>@endif
+          <hr><h3 class="h6">Submit your transfer for verification</h3><form action="{{ route('payment.manual') }}" method="post" enctype="multipart/form-data">@csrf<div class="row g-3"><div class="col-md-6"><label class="form-label">Name</label><input class="form-control" name="name" required maxlength="150"></div><div class="col-md-6"><label class="form-label">Email</label><input class="form-control" name="email" type="email" required></div><div class="col-md-4"><label class="form-label">Currency</label><select class="form-select" name="currency"><option>INR</option><option>USD</option></select></div><div class="col-md-4"><label class="form-label">Amount</label><input class="form-control" name="amount" type="number" min="1" step="0.01" required></div><div class="col-md-4"><label class="form-label">Transaction reference</label><input class="form-control" name="reference" required maxlength="120"></div><div class="col-12"><label class="form-label">Payment receipt (optional)</label><input class="form-control" type="file" name="proof" accept="image/png,image/jpeg,image/webp"></div><div class="col-12"><button class="btn btn-warning">Submit for verification</button></div></div></form>
+        </div></div>@endif
+      </div>
+      <div class="col-lg-5"><div class="card border-0 shadow-sm"><div class="card-body p-4"><h2 class="h5">Payment instructions</h2><ol class="text-muted ps-3 mb-0"><li class="mb-2">Select the fee for your submission.</li><li class="mb-2">Complete payment with an available online gateway, or use the bank/QR details.</li><li>For bank or QR payments, submit your transaction reference so our team can verify it.</li></ol><p class="small text-muted mt-3 mb-0">Contact {{ $S::get('contact_email') }} if you need help with a payment.</p></div></div></div>
     </div>
-
-
-
-     {{-- paypal codes  --}}
-    <script src="https://www.paypal.com/sdk/js?client-id=AUl5aQZ5AEDqx4IAJSaGFa-bhkBxj0ZJ2PdQ0daxUqvLku3jrFC9VNwLhNFFA0SVvee9_OIOdWAqerSt&currency=USD"></script>
-    <script>
-        // Render PayPal buttons
-        paypal.Buttons({
-            createOrder: function (data, actions) {
-                // Get the amount dynamically from the input field
-                const amount = document.getElementById('amount').value;
-                console.log("amount ====>>>>", amount);
-                // Validate the input amount
-                if (!amount || amount <= 0) {
-                    alert('Please enter a valid amount.');
-                    return;
-                }
-
-                // Create the order with the dynamic amount
-                return actions.order.create({
-                    purchase_units: [{
-                        amount: {
-                            value: amount
-                        }
-                    }]
-                });
-            },
-            onApprove: function (data, actions) {
-                // Capture the payment
-                return actions.order.capture().then(function (details) {
-                    alert('Transaction completed by ' + details.payer.name.given_name);
-
-                    // Optionally, send details to your server for processing
-                    fetch('/paypal/capture', {
-                        method: 'post',
-                        headers: {
-                            'content-type': 'application/json',
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        },
-                        body: JSON.stringify({
-                            orderID: data.orderID
-                        })
-                    }).then(function (response) {
-                        return response.json();
-                    }).then(function (data) {
-                        if (data.success) {
-                        // Redirect to the success page
-                        window.location.href = '/paypal/success';
-                    } else {
-                        // Redirect to the failure page
-                        window.location.href = '/paypal/cancel';
-                    }
-                        console.log(data);
-                    });
-                });
-            },
-            onCancel: function (data) {
-                alert('Payment canceled!');
-            },
-            onError: function (err) {
-                console.log('Error==>>:', err);
-                alert('An error occurred during the transaction.'+ err);
-            }
-        }).render('#paypal-button-container');
-    </script>
-
-    {{-- paypal codes  --}}
-
-
-
-
-    <script>
-        function changeUSD() {
-            // console.log("==>>here");
-
-            const taxes = [
-                {
-                    fees: 10,
-                    tax: 1
-                },
-                {
-                    fees: 20,
-                    tax: 2
-                },
-                {
-                    fees: 30,
-                    tax: 3
-                },
-                {
-                    fees: 50,
-                    tax: 5
-                },
-                {
-                    fees: 75,
-                    tax: 7.5
-                },
-                {
-                    fees: 100,
-                    tax: 10
-                },
-                {
-                    fees: 150,
-                    tax: 15
-                },
-                {
-                    fees: 200,
-                    tax: 20
-                },
-            ]
-
-
-            const fees = document.getElementById('selectedUSD').value;
-            const inputField = document.getElementById('amount');
-
-            console.log("value => ", fees);
-            document.getElementById('proccessingFees').innerHTML = fees;
-
-            const taxEntry = taxes.find((entry) => entry.fees === parseFloat(fees));
-            const taxAmount = taxEntry ? taxEntry.tax : 0;
-
-            console.log("taxAmount ", taxAmount);
-
-            document.getElementById('tax').innerHTML = taxAmount;
-            document.getElementById('total').innerHTML = parseFloat(fees) + parseFloat(taxAmount);
-            inputField.value = parseFloat(fees) + parseFloat(taxAmount);
-
-        }
-    </script>
-
-
-
-
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
-        integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.3/umd/popper.min.js"
-        integrity="sha384-vFJXuSJphROIrBnz7yo7oB41mKfc8JzQZiCq4NCceLEaO4IHwicKwpJf9c9IpFgh" crossorigin="anonymous">
-    </script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0-beta.2/js/bootstrap.min.js"
-        integrity="sha384-alpBpkh1PFOepccYVYDB4do5UnbKysX5WZXm3XxPqe5iKTfUKjNkCk9SaVuEZflJ" crossorigin="anonymous">
-    </script>
-
-
-
+  </div>
+</section>
+<script>
+const paymentAmounts = {INR: @json(array_values($inr)), USD: @json(array_values($usd))};
+const razorpayCurrency = document.getElementById('razorpay-currency');
+const razorpayAmount = document.getElementById('razorpay-amount');
+function refreshRazorpayAmounts(){ if(!razorpayCurrency || !razorpayAmount) return; const currency=razorpayCurrency.value; razorpayAmount.innerHTML='<option value="">Select amount</option>'; (paymentAmounts[currency]||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=currency==='USD'?'$'+value+' USD':'₹'+value+' INR';razorpayAmount.appendChild(option);}); }
+if (razorpayCurrency) { razorpayCurrency.addEventListener('change', refreshRazorpayAmounts); refreshRazorpayAmounts(); }
+function checkoutData(currency, amountSelect){if(!amountSelect || !amountSelect.value){alert('Select a payment amount first.');throw new Error('Amount required');}return {amount:amountSelect.value,currency,name:document.getElementById('payer-name').value,email:document.getElementById('payer-email').value,manuscript_id:document.getElementById('manuscript-id').value,_token:'{{ csrf_token() }}'};}
+</script>
+@if ($paypal)
+<script src="https://www.paypal.com/sdk/js?client-id={{ urlencode($S::secureValue('paypal_client_id')) }}&currency=USD"></script>
+<script>paypal.Buttons({createOrder:async()=>{const r=await fetch('{{ route('paypal.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData('USD',document.getElementById('paypal-amount')))});const d=await r.json();if(!r.ok)throw new Error(d.message||'Could not start PayPal checkout');return d.id;},onApprove:async data=>{const r=await fetch('{{ route('paypal.capture') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({orderID:data.orderID})});const d=await r.json();if(!r.ok||!d.success){alert(d.message||'Payment could not be confirmed.');return;}window.location='{{ route('paypal.success') }}';}}).render('#paypal-button-container');</script>
+@endif
+@if ($razorpay)
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>document.getElementById('razorpay-pay').addEventListener('click',async()=>{let orderResponse,order;try{orderResponse=await fetch('{{ route('razorpay.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData(razorpayCurrency.value,razorpayAmount))});order=await orderResponse.json();if(!orderResponse.ok)throw new Error(order.message||'Could not start Razorpay checkout');}catch(e){alert(e.message);return;}const rzp=new Razorpay({key:order.key,amount:order.amount,currency:order.currency,order_id:order.order_id,name:'GRS Publisher',handler:async response=>{const verify=await fetch('{{ route('razorpay.verify') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(response)});const result=await verify.json();if(result.success)window.location='{{ route('paypal.success') }}';else alert(result.message||'Payment could not be verified.');}});rzp.open();});</script>
+@endif
 @endsection

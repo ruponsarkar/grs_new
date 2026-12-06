@@ -1,124 +1,47 @@
 @extends('adminpanel/layout')
 
-@section('title', 'indexing')
-@section('breadcrumb', 'indexing')
-
+@section('title', 'Indexing')
+@section('breadcrumb', 'Indexing')
 
 @section('content')
 
-<section class="content">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-12">
-
-
-
-
-
-                <div class="modal fade" id="exampleModalToggle" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="exampleModalToggleLabel">Add Indexing</h1>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-
-                                @if(session()->has('message'))
-                                <div class="alert alert-success">
-                                    {{ session()->get('message') }}
-                                </div>
-                                @endif
-
-                                <div class="error_msg">
-                                    <ul>
-                                        @foreach($errors->all() as $e)
-                                        <li>{{ $e }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-
-
-                                <form action="addIndexing" method="post" enctype="multipart/form-data">
-                                    @csrf
-                                    <div class="one">
-                                        <label for="language">For journal</label>
-                                        <select name="journal" class="form-control" id="">
-                                            @foreach($journals as $data)
-                                            <option value="{{$data->j_id}}">{{$data->j_name}}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="one">
-                                        <label for="jname">Index link</label>
-                                        <input type="text" class="form-control" name="link" id="">
-                                    </div>
-
-                                    <div class="one">
-                                        <label for="photo">Cover Photo</label>
-                                        <input type="file" class="form-control" name="photo" id="">
-                                    </div>
-
-                                    <div class="one p-2">
-                                        <input type="submit" class="btn btn-success" name="add-indexing" value="Save" id="">
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <a class="btn btn-primary" data-bs-toggle="modal" href="#exampleModalToggle" role="button">Add Indexing</a>
-
-            </div>
-            <br>
-            <br>
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title text-center"> Click On Journal For Indexing </h3>
-                    </div>
-                    <!-- /.card-header -->
-                    <div class="card-body">
-                        <table id="example2" class="table table-bordered  table-hover small">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Sl No.</th>
-                                    <th>JournalName</th>
-                                    <th>Go For Indexing</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @php
-                                $counter = 1;
-                                @endphp
-
-                                @foreach($journals as $data)
-                                <tr>
-                                    <td class="text-center">{{$counter++}}</td>
-                                    <td>
-
-                                        <!-- {{$data->link}}  -->
-                                        {{$data->j_name}}
-                                    </td>
-                                    <td class="text-center">
-
-                                        <a href="{{url('indexingList/'.$data->j_id)}}">
-                                        <i class="fas fa-arrow-circle-right"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-
-                                    @endforeach
-
-                            </tbody>
-
-
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="ga-sticky">
+      @include('adminpanel.partials.indexing-add', ['journals' => $journals, 'fixedJournal' => null])
     </div>
-</section>
+  </div>
+
+  <div class="col-lg-8">
+    @forelse ($journals as $j)
+      @php $logos = $indexing[$j->j_id] ?? collect(); @endphp
+      <div class="ga-card">
+        <div class="ga-card-head">
+          <h2><i class="fas fa-book"></i>{{ $j->j_name }}</h2>
+          <div class="ga-head-actions">
+            <span class="small text-muted align-self-center">{{ $logos->count() }} {{ Str::plural('logo', $logos->count()) }}</span>
+            <a href="{{ url('indexingList/' . $j->j_id) }}" class="btn btn-sm btn-primary"><i class="fas fa-cog me-1"></i> Manage</a>
+          </div>
+        </div>
+        <div class="ga-card-body">
+          @if ($logos->count())
+            <div class="ga-logo-strip">
+              @foreach ($logos->take(8) as $l)
+                <span><img src="{{ url('assets/indexing/img/' . $l->img) }}" alt=""></span>
+              @endforeach
+              @if ($logos->count() > 8)
+                <a href="{{ url('indexingList/' . $j->j_id) }}" class="ga-logo-more">+{{ $logos->count() - 8 }}</a>
+              @endif
+            </div>
+          @else
+            <div class="small text-muted">No indexing logos yet.</div>
+          @endif
+        </div>
+      </div>
+    @empty
+      <div class="ga-card"><div class="ga-empty"><i class="fas fa-book"></i>Add a journal first.</div></div>
+    @endforelse
+  </div>
+</div>
 
 @endsection

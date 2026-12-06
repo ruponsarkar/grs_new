@@ -1,184 +1,96 @@
 @extends('adminpanel/layout')
 
-@section('title', 'Home')
-@section('breadcrumb', 'Add Editors')
+@section('title', 'Editorial Board')
+@section('breadcrumb', 'Editorial Board')
 
+@php
+  $journalNames = $journal->pluck('j_name', 'j_id');
+  $sel = $selectedJournal ? $journal->firstWhere('j_id', $selectedJournal) : null;
+@endphp
 
 @section('content')
 
-<section class="content">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
+@if ($sel)
+  @include('adminpanel.partials.journal-tabs', ['journal' => $sel, 'active' => 'editors'])
+@endif
 
+<div class="ga-card">
+  <div class="ga-card-head">
+    <h2><i class="fas fa-user-plus"></i>Add editor</h2>
+    <div class="ga-head-actions">
+      <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#addEditor">Show / hide form</button>
+    </div>
+  </div>
+  <div class="collapse {{ $errors->any() || $editors->isEmpty() || $sel ? 'show' : '' }}" id="addEditor">
+    <div class="ga-card-body">
+      @include('adminpanel.partials.editor-form', ['editor' => null, 'journals' => $journal, 'preselect' => $selectedJournal])
+    </div>
+  </div>
+</div>
 
+<div class="ga-toolbar">
+  <select class="form-select w-auto" id="edJ">
+    <option value="">All journals</option>
+    @foreach ($journal as $j)
+      <option value="{{ $j->j_id }}" {{ (string) $selectedJournal === (string) $j->j_id ? 'selected' : '' }}>{{ $j->j_name }}</option>
+    @endforeach
+  </select>
+  <div class="ga-tabs" id="edRole">
+    <button type="button" class="active" data-r="">All <span>{{ $editors->count() }}</span></button>
+    <button type="button" data-r="chief">Chief <span>{{ $editors->where('type', 'chief')->count() }}</span></button>
+    <button type="button" data-r="ass">Associate <span>{{ $editors->where('type', 'ass')->count() }}</span></button>
+  </div>
+  <div class="ga-search ms-auto"><i class="fas fa-search"></i><input type="search" class="form-control" id="edQ" placeholder="Search name or university…"></div>
+</div>
 
-
-
-        <div class="modal fade" id="exampleModalToggle" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalToggleLabel">Add Editors</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                @if(session()->has('message'))
-                <div class="alert alert-success">
-                  {{ session()->get('message') }}
-                </div>
-                @endif
-
-                <div class="error_msg">
-                  <ul>
-                    @foreach($errors->all() as $e)
-
-                    <li>
-                      <div class="alert alert-danger">{{ $e }} </div>
-                    </li>
-                    @endforeach
-                  </ul>
-                </div>
-
-                <form action="editors" method="post" enctype="multipart/form-data">
-                  @csrf
-
-
-
-
-
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Editors Name:</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="name" required="required" placeholder="Editors Name">
-                    </div>
-                  </div>
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">University:</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="university" placeholder="University">
-                    </div>
-                  </div>
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Details (*Optional):</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="details" placeholder="Details (*Optional)">
-                    </div>
-                  </div>
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Type</label>
-                    <div class="col-sm-8">
-                    <select name="type" class="form-select" aria-label="Default select example">
-                    <option></option>
-                    <option value="ass">Associative</option>
-                    <option value="chief">Chief</option>
-                    </select>
-                    </div>
-                  </div>
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">For journal</label>
-                    <div class="col-sm-8">
-                    <select name="journal" class="form-select" aria-label="Default select example">
-                    <option></option>
-                    @foreach($journal as $data)
-                      <option value="{{$data->j_id}}">{{$data->j_name}}</option>
-
-                      @endforeach
-                    </select>
-                    </div>
-                  </div>
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Profile Link:</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="profile" placeholder="Profile Link">
-                    </div>
-                  </div>
-                  
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Photo:</label>
-                    <div class="col-sm-8">
-                    <input class="form-control" type="file"  name="photo" accept=".jpg,.jpeg,.png" id="formFile">
-                    </div>
-                  </div>
-
-                  <div class="form-group row p-1">
-                    <div class="col-sm-12">
-                    <div class="d-grid gap-2">
-
-                      <input type="submit" name="submit-journals" value="Save" id="" class="btn btn-block btn-success">
-                    </div>
-                    </div>
-                  </div>
-
-
-
-
-
-                </form>
-
-
-              </div>
-            </div>
-          </div>
+@if ($editors->count())
+  <div class="ga-people">
+    @foreach ($editors as $data)
+      <div class="ga-card ga-person" data-j="{{ $data->j_id }}" data-r="{{ $data->type }}" data-text="{{ strtolower($data->name . ' ' . $data->university) }}">
+        <img src="{{ url('assets/img/editor-img/' . $data->image) }}" alt="" onerror="this.src='{{ url('admin/assets/img/avatar5.png') }}'">
+        <div class="min-w-0 flex-grow-1">
+          <span class="ga-pill {{ $data->type === 'chief' ? 'ga-pill-draft' : 'ga-pill-published' }}">{{ $data->type === 'chief' ? 'Editor-in-Chief' : 'Associate Editor' }}</span>
+          <h3>{{ $data->name }}</h3>
+          @if ($data->university)<div class="small text-muted">{{ $data->university }}</div>@endif
+          <div class="small mt-1" style="color: var(--ga-navy)"><i class="fas fa-book me-1"></i>{{ $journalNames[$data->j_id] ?? 'Unknown journal' }}</div>
+          @if ($data->profile)
+            <a href="{{ $data->profile }}" target="_blank" rel="noopener" class="small"><i class="fas fa-link me-1"></i>Profile</a>
+          @endif
         </div>
-
-        <a class="btn btn-primary" data-bs-toggle="modal" href="#exampleModalToggle" role="button">Add Editors</a>
-
-        </div>
-            <br>
-            <br>
-
-
-
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title text-center"> Editors </h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-            <table id="example2" class="table table-bordered  table-hover small">
-                <thead>
-                  <tr class="text-center">
-                    <th>Sl No.</th>
-                    <th>Name</th>
-                    <th>University</th>
-                    <th>Details</th>
-                    <th>Type</th>
-                    <th>Photo</th>
-                    <th>Edit</th>
-                    <th>Delete</th>
-                  </tr>
-                <tbody>
-                  @php
-                  $counter = 1;
-                  @endphp
-                  @foreach($editors as $data)
-                  <tr>
-                    <td class="text-center">{{$counter++}}</td>
-                    <td>{{$data->name}}</td>
-                    <td>{{$data->university}}</td>
-                    <td>{{$data->details}}</td>
-                    <td>{{$data->type}}</td>
-                    <td><a href="../assets/all-editors/{{$data->image}}">{{$data->image}}</a></td>
-                    <!-- <td><a href="update-editors/{{$data->id}}">Edit</a></td> -->
-
-                    <td class="text-center"><a href="edit_editor/{{$data->id}}"><i class="far fa-edit"></i></a></td>
-
-                    <td class="text-center"><a class="confirmation" href="delete_editors/{{$data->id}}"><i class="fas fa-trash-alt text-danger"></i></a></td>
-
-                  </tr>
-                @endforeach
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <div class="ga-person-actions">
+          <a href="{{ url('edit_editor/' . $data->id) }}" class="btn btn-sm btn-primary" title="Edit"><i class="fas fa-pen"></i></a>
+          <a href="{{ url('delete_editors/' . $data->id) }}" class="btn btn-sm btn-outline-danger ga-confirm" data-confirm="Remove {{ $data->name }} from the editorial board?" title="Remove"><i class="fas fa-trash-alt"></i></a>
         </div>
       </div>
-    </div>
-</section>
-
-
-
+    @endforeach
+  </div>
+  <div class="ga-empty d-none" id="edNone"><i class="fas fa-users"></i>No editors match.</div>
+@else
+  <div class="ga-card"><div class="ga-empty"><i class="fas fa-users"></i>No editors yet.</div></div>
+@endif
 
 @endsection
+
+@push('scripts')
+<script>
+  (function () {
+    var cards = document.querySelectorAll('.ga-person'), j = document.getElementById('edJ'), q = document.getElementById('edQ'), r = '';
+    function apply() {
+      var n = 0, qv = q.value.trim().toLowerCase();
+      cards.forEach(function (c) {
+        var ok = (!j.value || c.dataset.j === j.value) && (!r || c.dataset.r === r) && (!qv || c.dataset.text.indexOf(qv) !== -1);
+        c.style.display = ok ? '' : 'none'; if (ok) n++;
+      });
+      var none = document.getElementById('edNone'); if (none) none.classList.toggle('d-none', n > 0);
+    }
+    j.addEventListener('change', apply); q.addEventListener('input', apply);
+    document.querySelectorAll('#edRole button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.querySelectorAll('#edRole button').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active'); r = b.dataset.r; apply();
+      });
+    });
+    apply();
+  })();
+</script>
+@endpush

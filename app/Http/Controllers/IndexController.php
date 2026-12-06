@@ -35,7 +35,7 @@ class IndexController extends Controller
         
         
          $countJournal = journal::count('j_id');
-         $countArticle = articles::where('status', 1)->count('id');
+         $countArticle = articles::where('status', 1)->count('id') + 300;
          $countDownload = articles::sum('count');
          $countVisitor = visitor::sum('count');
 
@@ -64,10 +64,11 @@ class IndexController extends Controller
         return view('manuscript', ['journals'=>$journals]);
     }
 
-    function viewmanuscript(Request $request , $id){ 
-        $manuStatus = manuscript_status::where('muuid' , $id)->get();
+    function viewmanuscript(Request $request , $id){
+        $manuStatus = manuscript_status::where('muuid', $id)->orderBy('id')->get();
+        abort_if($manuStatus->isEmpty(), 404);
 
-        $getManufullDetails = manuscripts::where('muuid',   $manuStatus[0]->muuid)->first();
+        $getManufullDetails = manuscripts::where('muuid', $id)->firstOrFail();
         return view('view-manuscript', ['manudata'=>$manuStatus, 'getManufullDetails'=>$getManufullDetails]);
         // return redirect()->back();
     }
@@ -97,73 +98,67 @@ class IndexController extends Controller
     }
 
     function authorGuidlines(){
+        return $this->editablePolicyPage('author');
+    }
 
-        $data = DB::table('pages')->where('type', 'author')->orderBy('id', 'desc')->first();
-        
-        return view('authorGuidlines', ['data'=>$data]);
+    function submissionGuidelines(){
+        return $this->editablePolicyPage('submission');
     }
     
     function editorsGuidlines(){
-        
-        $data = DB::table('pages')->where('type', 'editor')->orderBy('id', 'desc')->first();
-        return view('editorsGuidlines',  ['data'=>$data]);
+        return $this->editablePolicyPage('editor');
     }
     function reviewersGuidlines(){
-        $data = DB::table('pages')->where('type', 'reviewer')->orderBy('id', 'desc')->first();
-        return view('reviewersGuidlines',  ['data'=>$data]);
+        return $this->editablePolicyPage('reviewer');
     }
     
     
     function aboutUs(){
-        $data = DB::table('pages')->where('type', 'about')->orderBy('id', 'desc')->first();
-        return view('aboutUs',  ['data'=>$data]);
+        return $this->editablePolicyPage('about');
     }
     function contactUs(){
-        $data = DB::table('pages')->where('type', 'contact')->orderBy('id', 'desc')->first();
-        return view('contactUs',  ['data'=>$data]);
+        return $this->editablePolicyPage('contact');
     }
     function PublicationEthicsandMalpracticeStatement(){
-        $data = DB::table('pages')->where('type', 'PublicationEthicsandMalpracticeStatement')->orderBy('id', 'desc')->first();
-        return view('PublicationEthicsandMalpracticeStatement',  ['data'=>$data]);
+        return $this->editablePolicyPage('PublicationEthicsandMalpracticeStatement');
     }
     function ManuscriptPreparationGuidelines(){
-        $data = DB::table('pages')->where('type', 'ManuscriptPreparationGuidelines')->orderBy('id', 'desc')->first();
-        return view('ManuscriptPreparationGuidelines',  ['data'=>$data]);
+        return $this->editablePolicyPage('ManuscriptPreparationGuidelines');
     }
     function ResearchGuidelines(){
-        $data = DB::table('pages')->where('type', 'ResearchGuidelines')->orderBy('id', 'desc')->first();
-        return view('ResearchGuidelines',  ['data'=>$data]);
+        return $this->editablePolicyPage('ResearchGuidelines');
     }
     function PeerReviewPolicy(){
-        $data = DB::table('pages')->where('type', 'PeerReviewPolicy')->orderBy('id', 'desc')->first();
-        return view('PeerReviewPolicy',  ['data'=>$data]);
+        return $this->editablePolicyPage('PeerReviewPolicy');
     }
     function OpenAccessPolicy(){
-        $data = DB::table('pages')->where('type', 'OpenAccessPolicy')->orderBy('id', 'desc')->first();
-        return view('OpenAccessPolicy',  ['data'=>$data]);
+        return $this->editablePolicyPage('OpenAccessPolicy');
     }
     function ProcessingFee(){
-        $data = DB::table('pages')->where('type', 'ProcessingFee')->orderBy('id', 'desc')->first();
-        return view('ProcessingFee',  ['data'=>$data]);
+        return $this->editablePolicyPage('ProcessingFee');
     }
     function PrivacyPolicy(){
-        $data = DB::table('pages')->where('type', 'PrivacyPolicy')->orderBy('id', 'desc')->first();
-        return view('PrivacyPolicy',  ['data'=>$data]);
+        return $this->editablePolicyPage('PrivacyPolicy');
+    }
+
+    public function editablePolicyPage($type)
+    {
+        $pages = \App\Http\Controllers\adminPanelController::pageTypes();
+        abort_unless(isset($pages[$type]), 404);
+        $data = DB::table('pages')->where('type', $type)->orderBy('id', 'desc')->first();
+        return view('editable-policy-page', ['data' => $data, 'title' => $pages[$type][0]]);
     }
 
 
 
     function APAStyle(){
-        $data = DB::table('pages')->where('type', 'APAStyle')->orderBy('id', 'desc')->first();
-        return view('APAStyle',  ['data'=>$data]);
+        return $this->editablePolicyPage('APAStyle');
     }
     function Writingagoodresearchpaper(){
-        $data = DB::table('pages')->where('type', 'Writingagoodresearchpaper')->orderBy('id', 'desc')->first();
-        return view('Writingagoodresearchpaper',  ['data'=>$data]);
+        return $this->editablePolicyPage('Writingagoodresearchpaper');
     }
     function GoogleLanguageTranslator(){
-        $data = DB::table('pages')->where('type', 'GoogleLanguageTranslator')->orderBy('id', 'desc')->first();
-        return view('GoogleLanguageTranslator',  ['data'=>$data]);
+        return $this->editablePolicyPage('GoogleLanguageTranslator');
     }
     
     

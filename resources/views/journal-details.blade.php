@@ -1,414 +1,256 @@
 @extends('layout')
 
-@section('title', 'Journal Details')
-
-<!-- this is journal page -->
-
-<style>
-    .min-w{
-        min-height: 550px;
-    }
-</style>
+@section('title', $Journal_details->j_name)
 
 @section('content')
 
-    <div class="container p-2">
-        <div class="row">
+    @include('partials.journal-hero', ['journal' => $Journal_details, 'indexed' => $indexing->count() > 0])
 
-            <!-- ======= Specials Section ======= -->
-            <section id="specials" class="specials">
-                <div class="container" data-aos="fade-up">
+    <section class="grs-section-sm">
+        <div class="container">
+            <div class="row g-4">
 
-                    <div class="specials-title">
-                        <p>{{ $Journal_details->j_name }}</p>
-                    </div>
+                <!-- ======= Dashboard sidebar ======= -->
+                <div class="col-lg-3">
+                    @include('partials.journal-sidebar', ['journal' => $Journal_details, 'active' => $section, 'tabs' => true])
+                </div>
 
-                    <div class="row" data-aos="fade-up" data-aos-delay="100">
-                        <div class="col-lg-3">
-                            <ul class="nav nav-tabs flex-column">
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-1">Details</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link active show" data-bs-toggle="tab" href="#tab-2">Aims And Scope</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-3">Editorial board</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-4">Archives</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-5">Indexing</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-6">Impact Factor</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" data-bs-toggle="tab" href="#tab-cer">Certificates</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" href="/authorGuidlines">Author Guidlines</a>
-                                </li>
-                                <li class="nav-item p-1">
-                                    <a class="nav-link" href="/about">Publisher Details</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="col-lg-6 mt-4 mt-lg-0">
-                            <div class="tab-content">
-                                <div class="tab-pane" id="tab-1">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
-                                            <h3>Details</h3>
-                                            <p class="fst-italic">
-                                            <table style="width:75%">
+                <div class="col-lg-9">
+                    <div class="row g-4">
+
+                        <!-- ======= Journal at a glance ======= -->
+                        <div class="col-xl-8">
+                            <div class="grs-card h-100">
+                                <div class="grs-card-head"><i class="bi bi-clipboard-data-fill"></i> Journal at a Glance</div>
+                                <div class="grs-card-body">
+                                    <div class="row g-3 align-items-center">
+                                        @if ($Journal_details->photo)
+                                            <div class="col-sm-4 text-center">
+                                                <span class="grs-book"><img src="{{ url('assets/journals/img/' . $Journal_details->photo) }}" alt="Journal cover" style="width:160px;height:215px;object-fit:cover"></span>
+                                            </div>
+                                        @endif
+                                        <div class="{{ $Journal_details->photo ? 'col-sm-8' : 'col-12' }}">
+                                            <table class="grs-glance">
                                                 <tbody>
-                                                    <tr>
-                                                        <th>Journal Name:</th>
-                                                        <td>
-                                                            {{ $Journal_details->j_name }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Abbr. Title:</th>
-                                                        <td>
-                                                            {{ $Journal_details->abbr_title }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>ISSN(Online):</th>
-                                                        <td>
-                                                            {{ $Journal_details->issn }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Subject:</th>
-                                                        <td>
-                                                            {{ $Journal_details->subject }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Format of Publication:</th>
-                                                        <td>
-                                                            {{ $Journal_details->format }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Starting year:</th>
-                                                        <td>
-                                                            {{ $Journal_details->starting_year }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Frequency:</th>
-                                                        <td>
-                                                            {{ $Journal_details->frequency }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Language: </th>
-                                                        <td>
-                                                            {{ $Journal_details->language }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Chief Editor:</th>
-                                                        <td>
-                                                            {{ $Journal_details->chief_editor }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Publisher:</th>
-                                                        <td>
-                                                            {{ $Journal_details->publisher }}
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <th>Country of Origin: </th>
-                                                        <td>
-                                                            {{ $Journal_details->country_of_origin }}
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th>Email: </th>
-                                                        <td>
-                                                            contact@grspublisher.com
-                                                        </td>
-                                                    </tr>
-
-                                                    <tr>
-                                                    </tr>
+                                                    @foreach ([
+                                                        'Abbr. Title' => $Journal_details->abbr_title,
+                                                        'ISSN (Online)' => $Journal_details->issn,
+                                                        'Subject Area' => $Journal_details->subject,
+                                                        'Frequency' => $Journal_details->frequency,
+                                                        'Format' => $Journal_details->format,
+                                                        'Language' => $Journal_details->language,
+                                                        'Chief Editor' => $Journal_details->chief_editor,
+                                                        'Publisher' => $Journal_details->publisher,
+                                                        'Country of Origin' => $Journal_details->country_of_origin,
+                                                    ] as $label => $value)
+                                                        @if ($value)
+                                                            <tr><th>{{ $label }}</th><td>{{ $value }}</td></tr>
+                                                        @endif
+                                                    @endforeach
+                                                    <tr><th>Email</th><td><a href="mailto:{{ \App\Support\SiteSettings::get('contact_email') }}">{{ \App\Support\SiteSettings::get('contact_email') }}</a></td></tr>
                                                 </tbody>
                                             </table>
-
-                                            </p>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="tab-pane active show" id="tab-2">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
-                                            <h3>Aim And Scope</h3>
-                                            <p>
-                                                {!! $Journal_details->aim_and_scope !!}
-                                            </p>
-                                        </div>
+                                    <div class="grs-mini-stats mt-3" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
+                                        @if ($Journal_details->starting_year)
+                                            <div class="grs-mini-stat"><small>Since</small><strong>{{ $Journal_details->starting_year }}</strong></div>
+                                        @endif
+                                        <div class="grs-mini-stat"><small>Volumes</small><strong>{{ $volume->count() }}</strong></div>
+                                        <div class="grs-mini-stat"><small>Open Access</small><strong>Yes</strong></div>
+                                        <div class="grs-mini-stat"><small>Peer Reviewed</small><strong>Yes</strong></div>
                                     </div>
                                 </div>
-                                <div class="tab-pane"
-                                    id="tab-3">
+                            </div>
+                        </div>
 
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-
-                                        <div class="row">
-                                            <div class="col-lg-12 details order-2 text-center order-lg-1 p-2">
-                                                <h3>EDITOR-IN-CHIEF</h3>
-                                            </div>
-                                        </div>
-
-                                        @foreach ($Chief_editors as $data)
-                                            <div class="row">
-                                                <div class="col-md-4 offset-md-4">
-                                                    <div class="card">
-                                                        <div class="editorial pt-3">
-                                                            <img src="{{ url('assets/img/editor-img/' . $data->image) }}"
-                                                                class="img-fluid rounded-circle border border-info border-3 editorial-img">
-                                                        </div>
-
-                                                        <div class="card-body text-center editorial-style">
-                                                            <div class="card-title ">{{ $data->name }}</div>
-                                                            <div class="card-text pb-2" style="font-size: small"><strong>
-                                                                    {{ $data->university }}</strong></div>
-                                                            <div class="card-text fst-italic pb-2"
-                                                                style="font-size: small; text-align: justify">
-                                                                {{ $data->details }} </div>
-                                                            <p class="card-text " style="font-size: small"> <b>Profile link:
-                                                                    <a class="card-text small" href="{{ $data->profile }}"
-                                                                        target="_blank">{{ $data->profile }}</a>
-                                                                </b> </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+                        <!-- ======= Impact factor + certificate ======= -->
+                        <div class="col-xl-4">
+                            <div class="grs-card">
+                                <div class="grs-card-head"><i class="bi bi-trophy-fill"></i> Impact Factor Details</div>
+                                @if ($impact->count())
+                                    <ul class="grs-impact-list">
+                                        @foreach ($impact as $item)
+                                            <li><a href="{{ $item->link }}" target="_blank" rel="noopener">{{ $item->name }} <i class="bi bi-box-arrow-up-right"></i></a></li>
                                         @endforeach
-
-
-                                        <br><br>
-                                        <div class="row">
-                                            <div class="col-lg-12 details order-2 text-center order-lg-1 p-2">
-                                                <h3>ASSOCIATE EDITORIAL BOARD</h3>
-                                            </div>
-                                        </div>
-
-                                        <div class="row p-3">
-                                            @foreach ($ass_editors as $data)
-                                                <div class="col-md-4">
-                                                    <div class="card">
-                                                        <div class="editorial pt-3">
-                                                            <img src="{{ url('assets/img/editor-img/' . $data->image) }}"
-                                                                class="img-fluid rounded-circle border border-info border-3 editorial-img">
-                                                        </div>
-
-                                                        <div class="card-body text-center editorial-style">
-                                                            <div class="card-title ">{{ $data->name }}</div>
-                                                            <div class="card-text pb-2" style="font-size: small"><strong>
-                                                                    {{ $data->university }}</strong></div>
-                                                            <div class="card-text fst-italic pb-2"
-                                                                style="font-size: small; text-align: justify">
-                                                                {{ $data->details }} </div>
-                                                            <p class="card-text " style="font-size: small"> <b>Profile link:
-                                                                    <a class="card-text small" href="{{ $data->profile }}"
-                                                                        target="_blank">{{ $data->profile }}</a>
-                                                                </b> </p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-
-                                        </div>
-
+                                    </ul>
+                                @else
+                                    <div class="grs-card-body text-muted small">Impact factor details will be updated soon.</div>
+                                @endif
+                            </div>
+                            @if ($certificates->count())
+                                <div class="grs-card">
+                                    <div class="grs-card-head"><i class="bi bi-award-fill"></i> Impact Factor Certificate</div>
+                                    <div class="grs-card-body">
+                                        <a class="grs-cert" href="{{ url('assets/certificate/' . $certificates->first()->file) }}" target="_blank">
+                                            <img src="{{ url('assets/certificate/' . $certificates->first()->file) }}" alt="Certificate">
+                                        </a>
+                                        @if ($certificates->count() > 1)
+                                            <button class="grs-btn grs-btn-navy grs-btn-sm w-100 justify-content-center mt-3" type="button" data-grs-open-tab="certificates">View all certificates <i class="bi bi-arrow-right"></i></button>
+                                        @endif
                                     </div>
                                 </div>
+                            @endif
+                        </div>
 
-                                <div class="tab-pane" id="tab-4">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
+                        <!-- ======= Tab content ======= -->
+                        <div class="col-12" id="journal-panels">
+                            <div class="grs-card grs-panel">
+                                <div class="grs-card-body p-4">
+                                    <div class="tab-content">
+
+                                        <div class="tab-pane fade {{ $section === 'aims-scope' ? 'show active' : '' }}" id="tab-aim" role="tabpanel">
+                                            {{-- <h3>Aims &amp; Scope</h3> --}}
+                                            <h3>About journal</h3>
+                                            <div class="grs-prose">{!! $Journal_details->aim_and_scope !!}</div>
+                                        </div>
+
+                                        <div class="tab-pane fade {{ $section === 'current-issue' ? 'show active' : '' }}" id="tab-current-issue" role="tabpanel">
+                                            <h3>Current Issue</h3>
+                                            @if ($currentIssue)
+                                                <p class="text-muted">Latest issue in {{ $currentIssue->volume_name }}: <strong>{{ $currentIssue->name }}</strong></p>
+                                                <a class="grs-btn grs-btn-navy" href="{{ url('issues/' . $currentIssue->id) }}">View Latest Issue <i class="bi bi-arrow-right"></i></a>
+                                            @else
+                                                <p class="text-muted">No current issue has been published yet.</p>
+                                            @endif
+                                        </div>
+
+                                        <div class="tab-pane fade {{ $section === 'editorial-board' ? 'show active' : '' }}" id="tab-board" role="tabpanel">
+                                            <h3>Editorial Board</h3>
+                                            @if ($Chief_editors->count())
+                                                <div class="grs-sub-title">EDITOR-IN-CHIEF</div>
+                                                <div class="row g-3 justify-content-center mb-4">
+                                                    @foreach ($Chief_editors as $data)
+                                                        <div class="col-md-6 col-lg-5">@include('partials.editor-card', ['data' => $data])</div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                            @if ($ass_editors->count())
+                                                <div class="grs-sub-title">ASSOCIATE EDITORIAL BOARD</div>
+                                                <div class="row g-3">
+                                                    @foreach ($ass_editors as $data)
+                                                        <div class="col-md-6 col-xl-4">@include('partials.editor-card', ['data' => $data])</div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                            @if (!$Chief_editors->count() && !$ass_editors->count())
+                                                <p class="text-muted">Editorial board details will be updated soon.</p>
+                                            @endif
+                                        </div>
+
+                                        <div class="tab-pane fade {{ $section === 'archives' ? 'show active' : '' }}" id="tab-archives" role="tabpanel">
                                             <h3>Archives</h3>
-                                            <p>
-                                                @foreach ($volume as $data)
-                                                    <button type="button" class="btn btn-outline-success">
-                                                        <ul class="nav ">
-                                                            <li class="nav-item">
-                                                                <a class="nav-link"
-                                                                    href="{{ URL('all_issues/' . $data->id) }}">{{ $data->name }}</a>
-                                                            </li>
-                                                        </ul>
-                                                    </button>
-                                                @endforeach
-
-                                            </p>
+                                            <div class="grs-vol-list">
+                                                @forelse ($volume as $data)
+                                                    <a href="{{ url('all_issues/' . $data->id) }}"><i class="bi bi-folder2-open"></i> {{ $data->name }}</a>
+                                                @empty
+                                                    <p class="text-muted">No volumes published yet.</p>
+                                                @endforelse
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="tab-pane" id="tab-issue">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
-                                            <h3>Issues</h3>
-                                            <p>
-                                                @foreach ($issues as $data)
-                                                    <button type="button" class="btn btn-outline-success">
-                                                        <ul class="nav ">
-                                                            <li class="nav-item">
-                                                                <a class="nav-link"
-                                                                    href="{{ URL('/issues/' . $data->id) }}">{{ $data->name }}</a>
-                                                            </li>
-                                                        </ul>
-                                                    </button>
-                                                @endforeach
-
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="tab-pane" id="tab-5">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
+                                        <div class="tab-pane fade {{ $section === 'indexing' ? 'show active' : '' }}" id="tab-indexing" role="tabpanel">
                                             <h3>Indexing</h3>
-                                            <p>
-                                            <div class="gallery">
-                                                @foreach ($indexing as $index)
-                                                    <a target="_blank" class="btn btn-outline-success"
-                                                        href="{{ $index->link }}">
-                                                        <img src="{{ url('assets/indexing/img/' . $index->img) }}"
-                                                            alt="indexing" width="250" height=auto>
-                                                    </a> &nbsp; &nbsp; &nbsp;
-                                                @endforeach
-
-
-
-                                            </div>
-                                            </p>
+                                            @if ($indexing->count())
+                                                <div class="grs-logos">
+                                                    @foreach ($indexing as $index)
+                                                        <a href="{{ $index->link ?: '#' }}" target="_blank" rel="noopener"><img src="{{ url('assets/indexing/img/' . $index->img) }}" alt="Indexing"></a>
+                                                    @endforeach
+                                                </div>
+                                            @else
+                                                <p class="text-muted">Indexing details will be updated soon.</p>
+                                            @endif
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="tab-pane" id="tab-6">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
+                                        <div class="tab-pane fade {{ $section === 'impact-factor' ? 'show active' : '' }}" id="tab-impact" role="tabpanel">
                                             <h3>Impact Factor</h3>
-                                            <p>
-                                            <div class="gallery">
-                                                @foreach ($impact as $index)
-                                                    <a target="_blank" class="" href="{{ $index->link }}" style="color: blue !important;">
-                                                        {{ $index->name }}
-                                                    </a> | &nbsp; &nbsp; &nbsp;
-                                                @endforeach
-
-
-
-                                            </div>
-
-                                            </p>
+                                            @if ($impact->count())
+                                                <ul class="grs-impact-list border rounded">
+                                                    @foreach ($impact as $item)
+                                                        <li><a href="{{ $item->link }}" target="_blank" rel="noopener">{{ $item->name }} <i class="bi bi-box-arrow-up-right"></i></a></li>
+                                                    @endforeach
+                                                </ul>
+                                            @else
+                                                <p class="text-muted">Impact factor details will be updated soon.</p>
+                                            @endif
                                         </div>
-                                    </div>
-                                </div>
 
-                                <div class="tab-pane" id="tab-cer">
-                                    <div class="row border border-warning rounded p-3 shadow-lg bg-body min-w">
-                                        <div class="col-lg-12 details order-2 order-lg-1">
+                                        <div class="tab-pane fade {{ $section === 'certificates' ? 'show active' : '' }}" id="tab-cert" role="tabpanel">
                                             <h3>Certificates</h3>
-                                            <p>
-                                            <div class="gallery">
-                                                @foreach ($certificates as $index)
-                                                    <img src="{{ url('assets/certificate/' . $index->file) }}"
-                                                        alt="indexing" width="250" height=auto>
-                                                @endforeach
-
-
-
+                                            <div class="row g-3">
+                                                @forelse ($certificates as $item)
+                                                    <div class="col-sm-6 col-lg-4">
+                                                        <a class="grs-cert" href="{{ url('assets/certificate/' . $item->file) }}" target="_blank"><img src="{{ url('assets/certificate/' . $item->file) }}" alt="Certificate"></a>
+                                                    </div>
+                                                @empty
+                                                    <p class="text-muted">No certificates yet.</p>
+                                                @endforelse
                                             </div>
-
-                                            </p>
                                         </div>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                        </div>
-
-
-                        <div class="col-md-3">
-                            <div class="">
-
-
-                                <div class="row border border-warning rounded p-3 shadow-lg bg-body">
-                                    <h3>Impact Factor</h3>
-                                    <hr>
-                                    <p>
-                                    <div class="gallery">
-                                        @foreach ($impact as $index)
-                                            <div>
-
-                                                <a target="_blank" class="text-primary" href="{{ $index->link }}">
-                                                    <strong>
-                                                    {{ $index->name }}
-                                                    </strong>
-                                                </a>
-                                            </div>
-                                        @endforeach
-
-
 
                                     </div>
-
-                                    </p>
-                                </div>
-
-
-                                <div class="row border border-warning rounded p-3 shadow-lg bg-body mt-3">
-                                    <h3>Certificates</h3>
-                                    <hr>
-                                    <p>
-                                    <div class="gallery">
-                                        @foreach ($certificates as $index)
-                                            <img src="{{ url('assets/certificate/' . $index->file) }}" alt="indexing"
-                                                class="col-12">
-                                        @endforeach
-
-
-
-                                    </div>
-
-                                    </p>
                                 </div>
                             </div>
                         </div>
-
-
-
-
 
                     </div>
-
-                    <br><br>
-
                 </div>
-            </section><!-- End Specials Section -->
+            </div>
         </div>
-    </div>
-    <br>
-    <br>
+    </section>
 
 @endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            var panels = document.getElementById('journal-panels');
+            var links = document.querySelectorAll('.grs-dash [data-grs-section]');
+            var fromHistory = false;
+
+            function linkFor(section) {
+                return document.querySelector('.grs-dash [data-grs-section="' + section + '"]');
+            }
+
+            // Section from the current URL: /journal-details/{slug}/{section}
+            function sectionFromUrl() {
+                var last = window.location.pathname.replace(/\/+$/, '').split('/').pop();
+                return linkFor(last) ? last : 'aims-scope';
+            }
+
+            links.forEach(function (link) {
+                link.addEventListener('shown.bs.tab', function () {
+                    if (!fromHistory && link.href !== window.location.href) {
+                        history.pushState({ section: link.dataset.grsSection }, '', link.href);
+                    }
+                    fromHistory = false;
+                    panels.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+
+            // Back / forward buttons switch the tab too
+            window.addEventListener('popstate', function () {
+                var link = linkFor(sectionFromUrl());
+                if (link && !link.classList.contains('active')) {
+                    fromHistory = true;
+                    bootstrap.Tab.getOrCreateInstance(link).show();
+                }
+            });
+
+            // Buttons elsewhere on the page that open a section
+            document.querySelectorAll('[data-grs-open-tab]').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var link = linkFor(el.getAttribute('data-grs-open-tab'));
+                    if (link) bootstrap.Tab.getOrCreateInstance(link).show();
+                });
+            });
+
+            // Opened directly on a section URL: scroll to its content
+            if (sectionFromUrl() !== 'aims-scope') {
+                window.addEventListener('load', function () {
+                    panels.scrollIntoView({ block: 'start' });
+                });
+            }
+        })();
+    </script>
+@endpush

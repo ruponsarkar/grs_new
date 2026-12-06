@@ -1,131 +1,52 @@
 @extends('adminpanel/layout')
 
-@section('title', 'Home')
-@section('breadcrumb', 'Add Editors')
-
+@section('title', 'Impact Factor | ' . $journal->j_name)
+@section('breadcrumb', 'Journals')
 
 @section('content')
+  @include('adminpanel.partials.journal-tabs', ['journal' => $journal, 'active' => 'impact'])
 
-<section class="content">
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-12">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <form class="ga-card" action="{{ url('add-impact') }}" method="post">
+        @csrf
+        <input type="hidden" name="id" value="{{ $journal->j_id }}">
+        <div class="ga-card-head"><h2><i class="fas fa-plus-circle"></i>Add impact factor</h2></div>
+        <div class="ga-card-body">
+          <label class="form-label" for="name">Name &amp; value <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" placeholder="e.g. SJIF 2025: 5.12" required>
+          <label class="form-label mt-3" for="link">Link to verify</label>
+          <input type="url" class="form-control" id="link" name="link" value="{{ old('link') }}" placeholder="https://">
+          <div class="ga-help">Shown on the journal page exactly as written. Use the link to point to the issuing organisation's listing.</div>
+          <button class="btn btn-primary w-100 mt-3" type="submit"><i class="fas fa-plus me-1"></i> Add</button>
+        </div>
+      </form>
+    </div>
 
-
-
-
-
-        <div class="modal fade" id="exampleModalToggle" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
-          <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-              <div class="modal-header">
-                <h1 class="modal-title fs-5" id="exampleModalToggleLabel">Add Editors</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-              </div>
-              <div class="modal-body">
-                @if(session()->has('message'))
-                <div class="alert alert-success">
-                  {{ session()->get('message') }}
+    <div class="col-lg-8">
+      <div class="ga-card">
+        <div class="ga-card-head"><h2><i class="fas fa-trophy"></i>Impact factors on the website</h2><span class="ms-auto small text-muted">{{ $datas->count() }}</span></div>
+        @if ($datas->count())
+          <ul class="ga-list">
+            @foreach ($datas as $i => $data)
+              <li>
+                <span class="ga-rank">{{ $i + 1 }}</span>
+                <div class="ga-ellipsis">
+                  <div class="fw-semibold">{{ $data->name }}</div>
+                  @if ($data->link)
+                    <a href="{{ $data->link }}" target="_blank" rel="noopener" class="small">{{ $data->link }}</a>
+                  @else
+                    <span class="small text-muted">No link</span>
+                  @endif
                 </div>
-                @endif
-
-                <div class="error_msg">
-                  <ul>
-                    @foreach($errors->all() as $e)
-
-                    <li>
-                      <div class="alert alert-danger">{{ $e }} </div>
-                    </li>
-                    @endforeach
-                  </ul>
-                </div>
-
-                <form action="/add-impact" method="post" enctype="multipart/form-data">
-                  @csrf
-
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label"> Impact Factor:</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="name" required="required" placeholder="Impact name">
-                    </div>
-                  </div>
-
-                  <div class="form-group row p-1">
-                    <label class="col-sm-4 col-form-label">Link:</label>
-                    <div class="col-sm-8">
-                      <input type="text" class="form-control" name="link" placeholder="Link">
-                    </div>
-                  </div>
-                  <input type="hidden" value="{{$id}}" name="id" id="">
-
-                  <div class="form-group row p-1">
-                    <div class="col-sm-12">
-                    <div class="d-grid gap-2">
-
-                      <input type="submit" name="submit-journals" value="Save" id="" class="btn btn-block btn-success">
-                    </div>
-                    </div>
-                  </div>
-
-
-
-
-
-                </form>
-
-
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <a class="btn btn-primary" data-bs-toggle="modal" href="#exampleModalToggle" role="button">Add Impact Factor</a>
-
-        </div>
-            <br>
-            <br>
-
-
-
-        <div class="col-12">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title text-center"> Impact Factor </h3>
-            </div>
-            <!-- /.card-header -->
-            <div class="card-body">
-            <table id="example2" class="table table-bordered  table-hover small">
-                <thead>
-                  <tr class="text-center">
-                    <th>Sl No.</th>
-                    <th>Impact</th>
-                    <th>Link</th>
-                    <th>Delete</th>
-                  </tr>
-                <tbody>
-                  @php
-                  $counter = 1;
-                  @endphp
-                  @foreach($datas as $data)
-                  <tr>
-                    <td class="text-center">{{$counter++}}</td>
-                    <td>{{$data->name}}</td>
-                    <td>{{$data->link}}</td>
-
-                    <td class="text-center"><a class="confirmation" href="/delete_impact/{{$data->id}}"><i class="fas fa-trash-alt text-danger"></i></a></td>
-
-                  </tr>
-                @endforeach
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+                <a class="btn btn-sm btn-outline-danger ga-confirm" data-confirm="Remove this impact factor?" href="{{ url('delete_impact/' . $data->id) }}" title="Remove"><i class="fas fa-trash-alt"></i></a>
+              </li>
+            @endforeach
+          </ul>
+        @else
+          <div class="ga-empty"><i class="fas fa-trophy"></i>No impact factors yet.</div>
+        @endif
       </div>
     </div>
-</section>
-
-
-
-
+  </div>
 @endsection

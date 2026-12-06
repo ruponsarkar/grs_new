@@ -1,8 +1,6 @@
 @extends('layout')
 @section('title', 'Reviews Guidelines')
 @section('content')
-    <section class="container">
-        {!! $data->data !!}
-    </section>
+    @include('partials.content-page-card', ['content' => $data->data])
 
 @endsection
