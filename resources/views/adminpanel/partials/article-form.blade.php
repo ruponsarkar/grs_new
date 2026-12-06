@@ -4,7 +4,7 @@
 --}}
 @php
   $isEdit = !empty($article);
-  $v = function ($f) use ($article) { return old($f, $article->$f ?? ''); };
+  $v = function ($f) use ($article) { return old($f, $f === 'article_type' ? ($article->article_type ?? $article->designation ?? '') : ($article->$f ?? '')); };
   $authorRows = old('authors', $articleAuthors ?? [['author_name' => '', 'affiliation' => '', 'is_corresponding' => false]]);
   $savedCorresponding = collect($authorRows)->search(function ($row) { return (bool) data_get($row, 'is_corresponding', false); });
   $correspondingIndex = old('corresponding_author', $savedCorresponding === false ? null : $savedCorresponding);
@@ -35,8 +35,8 @@
         <div id="articleAuthorsList">
           @foreach ($authorRows as $index => $author)
             <div class="row g-2 align-items-end mb-3 article-author-row border-bottom pb-3" data-author-row>
-              <div class="col-md-3"><label class="form-label small">Given name</label><input class="form-control author-name" name="authors[{{ $index }}][given_name]" value="{{ data_get($author, 'given_name', '') }}" maxlength="255" placeholder="Given name"></div>
-              <div class="col-md-3"><label class="form-label small">Family name</label><input class="form-control" name="authors[{{ $index }}][family_name]" value="{{ data_get($author, 'family_name', '') }}" maxlength="255" placeholder="Family name"></div>
+              <div class="col-md-3"><label class="form-label small">First name</label><input class="form-control author-name" name="authors[{{ $index }}][given_name]" value="{{ data_get($author, 'given_name', '') }}" maxlength="255" placeholder="First name"></div>
+              <div class="col-md-3"><label class="form-label small">Last name</label><input class="form-control" name="authors[{{ $index }}][family_name]" value="{{ data_get($author, 'family_name', '') }}" maxlength="255" placeholder="Last name"></div>
               <div class="col-md-3"><label class="form-label small">Country</label><input class="form-control" name="authors[{{ $index }}][country]" value="{{ data_get($author, 'country', '') }}" maxlength="100" placeholder="Country"></div>
               <div class="col-md-3"><label class="form-check small mb-2"><input class="form-check-input" type="radio" name="corresponding_author" value="{{ $index }}" {{ (string) $correspondingIndex === (string) $index ? 'checked' : '' }}> Primary contact / corresponding</label></div>
               <div class="col-md-8"><label class="form-label small">Affiliation(s)</label><input class="form-control" name="authors[{{ $index }}][affiliation]" value="{{ data_get($author, 'affiliation', '') }}" maxlength="2000" placeholder="Department, institution, city, country; second affiliation"></div>
@@ -51,7 +51,7 @@
       </div>
       <div class="col-md-4">
         <label class="form-label" for="aType">Article type</label>
-        <input type="text" class="form-control" id="aType" name="designation" value="{{ $v('designation') }}" list="typeList" placeholder="Research Article">
+        <input type="text" class="form-control" id="aType" name="article_type" value="{{ $v('article_type') }}" list="typeList" placeholder="Research Article">
         <datalist id="typeList"><option>Research Article</option><option>Review Article</option><option>Short Communication</option><option>Case Report</option><option>Letter to Editor</option></datalist>
       </div>
       <div class="col-md-3">
@@ -150,8 +150,8 @@
     var row = document.createElement('div');
     row.className = 'row g-2 align-items-end mb-3 article-author-row border-bottom pb-3';
     row.setAttribute('data-author-row', '');
-    row.innerHTML = '<div class="col-md-3"><label class="form-label small">Given name</label><input class="form-control author-name" name="authors[' + index + '][given_name]" maxlength="255" placeholder="Given name"></div>' +
-      '<div class="col-md-3"><label class="form-label small">Family name</label><input class="form-control" name="authors[' + index + '][family_name]" maxlength="255" placeholder="Family name"></div>' +
+    row.innerHTML = '<div class="col-md-3"><label class="form-label small">First name</label><input class="form-control author-name" name="authors[' + index + '][given_name]" maxlength="255" placeholder="First name"></div>' +
+      '<div class="col-md-3"><label class="form-label small">Last name</label><input class="form-control" name="authors[' + index + '][family_name]" maxlength="255" placeholder="Last name"></div>' +
       '<div class="col-md-3"><label class="form-label small">Country</label><input class="form-control" name="authors[' + index + '][country]" maxlength="100" placeholder="Country"></div>' +
       '<div class="col-md-3"><label class="form-check small mb-2"><input class="form-check-input" type="radio" name="corresponding_author" value="' + index + '"> Primary contact / corresponding</label></div>' +
       '<div class="col-md-8"><label class="form-label small">Affiliation(s)</label><input class="form-control" name="authors[' + index + '][affiliation]" maxlength="2000" placeholder="Department, institution, city, country; second affiliation"></div>' +

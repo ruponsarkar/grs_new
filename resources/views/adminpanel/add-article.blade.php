@@ -46,7 +46,7 @@
                   <a href="{{ $data->doi }}" target="_blank" class="small">{{ $data->doi }}</a>
                 @endif
               </td>
-              <td class="small">{{ $data->designation }}</td>
+              <td class="small">{{ $data->article_type ?? $data->designation }}</td>
               <td class="small text-nowrap">{{ $data->page }}</td>
               <td class="text-center">{{ $data->count ?? 0 }}</td>
               <td class="text-end text-nowrap">

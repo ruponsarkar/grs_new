@@ -7,7 +7,7 @@
       @if($article->doi)<id type="doi">{{ $article->doi }}</id>@endif
       <title locale="en">{{ $article->name }}</title>
       @if($article->abstract)<abstract locale="en">{{ strip_tags($article->abstract) }}</abstract>@endif
-      @if($article->designation)<type locale="en">{{ $article->designation }}</type>@endif
+      @if($article->article_type ?? $article->designation)<type locale="en">{{ $article->article_type ?? $article->designation }}</type>@endif
       @if($article->keywords)
         <keywords locale="en">
           @foreach(array_filter(array_map('trim', preg_split('/[,;]/', $article->keywords)), 'strlen') as $keyword)

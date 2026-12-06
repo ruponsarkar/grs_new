@@ -6,6 +6,7 @@
 @php
     // Optional article columns — not every record has them
     $a = function ($key) use ($article) { return isset($article->$key) && $article->$key !== '' ? $article->$key : null; };
+    $articleType = $a('article_type') ?: $a('designation');
 
     $pdfUrl = $a('file') ? url('assets/articles/' . $article->file) : null;
     $formatArticleDate = function ($value, $format = 'd M Y') {
@@ -135,8 +136,8 @@
                     <article class="grs-card grs-article-page">
                         <div class="grs-card-body p-4 p-md-5">
                             <div class="grs-art-badges">
-                                @if ($a('designation'))
-                                    <span class="grs-art-type">{{ $article->designation }}</span>
+                                @if ($articleType)
+                                    <span class="grs-art-type">{{ $articleType }}</span>
                                 @endif
                                 <span class="grs-art-oa"><i class="bi bi-unlock-fill"></i> Open Access</span>
                             </div>
@@ -256,7 +257,7 @@
                                 <tbody>
                                     @foreach (array_filter([
                                         'Article No.' => $a('sr_no'),
-                                        'Type' => $a('designation'),
+                                        // 'Type' => $a('designation'),
                                         'Pages' => $a('page'),
                                         'Language' => $a('language') ?: $journal->language,
                                         'Licence' => $a('licence'),

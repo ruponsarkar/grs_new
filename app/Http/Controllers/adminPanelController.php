@@ -697,7 +697,7 @@ class adminPanelController extends Controller
             'revised' => 'nullable|date',
             'accepted' => 'nullable|date',
             'published_date' => 'nullable|date',
-            'designation' => 'max:500',
+            'article_type' => 'nullable|max:500',
             'doi' => 'max:50',
             'page' => 'max:100',
             'file' => 'required|mimes:pdf,docx',
@@ -750,7 +750,7 @@ class adminPanelController extends Controller
         $articles->abstract = $request->abstract;
         $articles->keywords = $request->keywords;
         $articles->fileOriginalName = $fileOriginalName;
-        $articles->designation = strip_tags($request->designation);
+        $articles->article_type = strip_tags($request->input('article_type', $request->input('designation', '')));
         $articles->doi = strip_tags($request->doi);
         $articles->page = strip_tags($request->page);
         $articles->file = strip_tags($file);
@@ -815,7 +815,7 @@ class adminPanelController extends Controller
             'revised' => 'nullable|date',
             'accepted' => 'nullable|date',
             'published_date' => 'nullable|date',
-            'designation' => 'max:500',
+            'article_type' => 'nullable|max:500',
             'doi' => 'max:50',
             'page' => 'max:100',
             'file' => 'mimes:pdf,docx',
@@ -856,7 +856,7 @@ class adminPanelController extends Controller
 
 
 
-        $updateArticle->designation = strip_tags($request->designation);
+        $updateArticle->article_type = strip_tags($request->input('article_type', $request->input('designation', $updateArticle->article_type ?? $updateArticle->designation ?? '')));
         $updateArticle->published_date = $this->normalizedArticleDate($request->published_date, $request->input('legacy_published_date'));
         $updateArticle->googleScholar = $request->googleScholar;
         $updateArticle->keywords = $request->keywords;

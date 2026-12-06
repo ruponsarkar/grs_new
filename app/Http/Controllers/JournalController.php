@@ -207,7 +207,7 @@ class JournalController extends Controller
 
         $Journal_details = journal::where('j_id', $volume->j_id)->firstOrFail();
 
-        $article = articles::select('id','name','aname','designation','doi','page','file','count', 'abstract', 'fileOriginalName', 'slug')
+        $article = articles::select('id','name','aname','designation','article_type','doi','page','file','count', 'abstract', 'fileOriginalName', 'slug')
         ->where('i_id','=', $issue->id)
         ->where('v_id','=', $volume->id)
         ->where('status','=', 1)

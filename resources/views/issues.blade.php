@@ -32,8 +32,8 @@
                                 <h4><span class="grs-article-no">{{ $key + 1 }}</span><a href="{{ url('article/' . $data->slug) }}">{{ $data->name }}</a></h4>
                                 <div class="grs-article-meta">
                                     <span><i class="bi bi-person-circle"></i>{{ $data->aname }}</span>
-                                    @if ($data->designation)
-                                        <span><i class="bi bi-tag-fill"></i>{{ $data->designation }}</span>
+                                    @if ($data->article_type ?? $data->designation)
+                                        <span><i class="bi bi-tag-fill"></i>{{ $data->article_type ?? $data->designation }}</span>
                                     @endif
                                     @if ($data->page)
                                         <span><i class="bi bi-file-earmark-fill"></i>Pages {{ $data->page }}</span>
