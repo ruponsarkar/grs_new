@@ -18,11 +18,32 @@
     <div class="row g-4">
       <div class="col-lg-7">
         <div class="card border-0 shadow-sm"><div class="card-body p-4">
-          <h2 class="h4 mb-3">Choose amount and online payment</h2>
-          <div class="row g-3 mb-3"><div class="col-md-4"><label class="form-label" for="payer-name">Name</label><input class="form-control" id="payer-name" maxlength="150"></div><div class="col-md-4"><label class="form-label" for="payer-email">Email</label><input class="form-control" id="payer-email" type="email"></div><div class="col-md-4"><label class="form-label" for="manuscript-id">Manuscript ID</label><input class="form-control" id="manuscript-id" maxlength="100"></div></div>
-          <div class="row g-3 mb-4"><div class="col-sm-6"><label class="form-label" for="currency">Currency</label><select id="currency" class="form-select"><option value="INR">Indian Rupee (INR)</option><option value="USD">US Dollar (USD)</option></select></div><div class="col-sm-6"><label class="form-label" for="amount">Fee amount</label><select id="amount" class="form-select"><option value="">Select amount</option></select></div></div>
-          @if ($paypal)<div class="border rounded p-3 mb-3"><div class="fw-semibold mb-2">PayPal <small class="text-muted">(USD)</small></div><div id="paypal-button-container"></div></div>@endif
-          @if ($razorpay)<div class="border rounded p-3 mb-3"><div class="fw-semibold">Razorpay <small class="text-muted">(INR or USD, as enabled in your Razorpay account)</small></div><button class="btn btn-outline-primary mt-2" id="razorpay-pay" type="button">Continue with Razorpay</button></div>@endif
+          <h2 class="h4 mb-3">Online payment</h2>
+          @if ($paypal || $razorpay)
+          <div class="row g-3 mb-4">
+            <div class="col-md-4"><label class="form-label" for="payer-name">Name</label><input class="form-control" id="payer-name" maxlength="150" autocomplete="name"></div>
+            <div class="col-md-4"><label class="form-label" for="payer-email">Email</label><input class="form-control" id="payer-email" type="email" autocomplete="email"></div>
+            <div class="col-md-4"><label class="form-label" for="manuscript-id">Manuscript ID</label><input class="form-control" id="manuscript-id" maxlength="100"></div>
+          </div>
+          @endif
+          @if ($paypal)
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-3"><div class="fw-semibold">PayPal</div><span class="badge text-bg-light">USD only</span></div>
+            <label class="form-label" for="paypal-amount">Fee amount (USD)</label>
+            <select id="paypal-amount" class="form-select mb-3"><option value="">Select amount</option>@foreach ($usd as $fee)<option value="{{ $fee }}">${{ $fee }} USD</option>@endforeach</select>
+            <div id="paypal-button-container"></div>
+          </div>
+          @endif
+          @if ($razorpay)
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-semibold mb-3">Razorpay</div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6"><label class="form-label" for="razorpay-currency">Currency</label><select id="razorpay-currency" class="form-select"><option value="INR">Indian Rupee (INR)</option><option value="USD">US Dollar (USD)</option></select></div>
+              <div class="col-sm-6"><label class="form-label" for="razorpay-amount">Fee amount</label><select id="razorpay-amount" class="form-select"><option value="">Select amount</option></select></div>
+            </div>
+            <button class="btn btn-outline-primary" id="razorpay-pay" type="button">Continue with Razorpay</button>
+          </div>
+          @endif
           @if (!$paypal && !$razorpay)<div class="alert alert-info mb-0">Online payment is currently unavailable. Please use bank transfer or QR payment below.</div>@endif
           @if ((float)$S::get('payment_tax_percent', '0') > 0)<p class="small text-muted mb-0">{{ $S::get('payment_tax_percent') }}% tax is added at checkout.</p>@endif
         </div></div>
@@ -41,17 +62,18 @@
 </section>
 <script>
 const paymentAmounts = {INR: @json(array_values($inr)), USD: @json(array_values($usd))};
-const currencySelect = document.getElementById('currency'), amountSelect = document.getElementById('amount');
-function refreshAmounts(){ const c=currencySelect.value; amountSelect.innerHTML='<option value="">Select amount</option>'; (paymentAmounts[c]||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=c==='USD'?'$'+v+' USD':'₹'+v+' INR';amountSelect.appendChild(o);}); }
-currencySelect.addEventListener('change', refreshAmounts); refreshAmounts();
-function checkoutData(){if(!amountSelect.value){alert('Select a payment amount first.');throw new Error('Amount required');}return {amount:amountSelect.value,currency:currencySelect.value,name:document.getElementById('payer-name').value,email:document.getElementById('payer-email').value,manuscript_id:document.getElementById('manuscript-id').value,_token:'{{ csrf_token() }}'};}
+const razorpayCurrency = document.getElementById('razorpay-currency');
+const razorpayAmount = document.getElementById('razorpay-amount');
+function refreshRazorpayAmounts(){ if(!razorpayCurrency || !razorpayAmount) return; const currency=razorpayCurrency.value; razorpayAmount.innerHTML='<option value="">Select amount</option>'; (paymentAmounts[currency]||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=currency==='USD'?'$'+value+' USD':'₹'+value+' INR';razorpayAmount.appendChild(option);}); }
+if (razorpayCurrency) { razorpayCurrency.addEventListener('change', refreshRazorpayAmounts); refreshRazorpayAmounts(); }
+function checkoutData(currency, amountSelect){if(!amountSelect || !amountSelect.value){alert('Select a payment amount first.');throw new Error('Amount required');}return {amount:amountSelect.value,currency,name:document.getElementById('payer-name').value,email:document.getElementById('payer-email').value,manuscript_id:document.getElementById('manuscript-id').value,_token:'{{ csrf_token() }}'};}
 </script>
 @if ($paypal)
 <script src="https://www.paypal.com/sdk/js?client-id={{ urlencode($S::secureValue('paypal_client_id')) }}&currency=USD"></script>
-<script>paypal.Buttons({createOrder:async()=>{const r=await fetch('{{ route('paypal.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData())});const d=await r.json();if(!r.ok)throw new Error(d.message||'Could not start PayPal checkout');return d.id;},onApprove:async data=>{const r=await fetch('{{ route('paypal.capture') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({orderID:data.orderID})});const d=await r.json();if(!r.ok||!d.success){alert(d.message||'Payment could not be confirmed.');return;}window.location='{{ route('paypal.success') }}';}}).render('#paypal-button-container');</script>
+<script>paypal.Buttons({createOrder:async()=>{const r=await fetch('{{ route('paypal.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData('USD',document.getElementById('paypal-amount')))});const d=await r.json();if(!r.ok)throw new Error(d.message||'Could not start PayPal checkout');return d.id;},onApprove:async data=>{const r=await fetch('{{ route('paypal.capture') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({orderID:data.orderID})});const d=await r.json();if(!r.ok||!d.success){alert(d.message||'Payment could not be confirmed.');return;}window.location='{{ route('paypal.success') }}';}}).render('#paypal-button-container');</script>
 @endif
 @if ($razorpay)
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>document.getElementById('razorpay-pay').addEventListener('click',async()=>{let orderResponse,order;try{orderResponse=await fetch('{{ route('razorpay.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData())});order=await orderResponse.json();if(!orderResponse.ok)throw new Error(order.message||'Could not start Razorpay checkout');}catch(e){alert(e.message);return;}const rzp=new Razorpay({key:order.key,amount:order.amount,currency:order.currency,order_id:order.order_id,name:'GRS Publisher',handler:async response=>{const verify=await fetch('{{ route('razorpay.verify') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(response)});const result=await verify.json();if(result.success)window.location='{{ route('paypal.success') }}';else alert(result.message||'Payment could not be verified.');}});rzp.open();});</script>
+<script>document.getElementById('razorpay-pay').addEventListener('click',async()=>{let orderResponse,order;try{orderResponse=await fetch('{{ route('razorpay.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData(razorpayCurrency.value,razorpayAmount))});order=await orderResponse.json();if(!orderResponse.ok)throw new Error(order.message||'Could not start Razorpay checkout');}catch(e){alert(e.message);return;}const rzp=new Razorpay({key:order.key,amount:order.amount,currency:order.currency,order_id:order.order_id,name:'GRS Publisher',handler:async response=>{const verify=await fetch('{{ route('razorpay.verify') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(response)});const result=await verify.json();if(result.success)window.location='{{ route('paypal.success') }}';else alert(result.message||'Payment could not be verified.');}});rzp.open();});</script>
 @endif
 @endsection

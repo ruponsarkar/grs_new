@@ -29,7 +29,7 @@ Route::get('sitemap.xml', [JournalController::class, 'sitemap'])->name('sitemap'
 Route::get('journals', [JournalController::class, 'journals']);
 Route::get('current-issue', [JournalController::class, 'currentIssue']);
 Route::get('current-issue/{slug}', [JournalController::class, 'currentIssue']);
-Route::get('submission-guidelines', [IndexController::class, 'authorGuidlines']);
+Route::get('submission-guidelines', [IndexController::class, 'submissionGuidelines']);
 
 // /journal-details/{slug}/{section}  e.g. /journal-details/grsjmrs/editorial-board
 Route::get('journal-details/{slug}/{section?}', [JournalController::class, 'Journals_details'])

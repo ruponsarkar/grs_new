@@ -40,12 +40,11 @@ class AdminSettingsController extends Controller
                 case 'email': $rules[$key] = 'nullable|email|max:255'; break;
                 case 'url':   $rules[$key] = 'nullable|url|max:500'; break;
                 case 'image': $rules[$key] = 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096'; break;
+                case 'select': $rules[$key] = 'nullable|in:' . implode(',', array_keys($def['options'])); break;
                 default:      $rules[$key] = 'nullable|string|max:2000';
             }
         }
-        foreach (['payment_tax_percent' => 'nullable|numeric|min:0|max:100', 'paypal_enabled' => 'nullable|in:yes,no', 'paypal_mode' => 'nullable|in:sandbox,live', 'razorpay_enabled' => 'nullable|in:yes,no'] as $key => $rule) {
-            $rules[$key] = $rule;
-        }
+        $rules['payment_tax_percent'] = 'nullable|numeric|min:0|max:100';
         $request->validate($rules);
 
         $values = [];

@@ -62,20 +62,24 @@ class SiteSettings
                 'footer_about'     => ['label' => 'Footer description', 'type' => 'textarea', 'default' => 'Global Research Society Publisher – publishing peer-reviewed, open access research for the global academic community.'],
                 'meta_description' => ['label' => 'Search engine description', 'type' => 'textarea', 'default' => 'GRS Publisher – peer-reviewed, open access academic journals.', 'help' => 'Shown by Google under the site name. Keep it under 160 characters.'],
             ],
-            'Payments' => [
-                'payment_currency_inr' => ['label' => 'Indian payment currency', 'type' => 'text', 'default' => 'INR'],
-                'payment_currency_usd' => ['label' => 'International payment currency', 'type' => 'text', 'default' => 'USD'],
+            'Payment Amounts' => [
                 'payment_amounts_inr' => ['label' => 'Indian payment amounts (comma separated)', 'type' => 'text', 'default' => '500,1000,1500,2000'],
                 'payment_amounts_usd' => ['label' => 'International payment amounts (comma separated)', 'type' => 'text', 'default' => '10,20,30,50,75,100,150,200'],
                 'payment_tax_percent' => ['label' => 'Tax percentage', 'type' => 'text', 'default' => '0'],
-                'paypal_enabled' => ['label' => 'Enable PayPal (yes/no)', 'type' => 'text', 'default' => 'no'],
-                'paypal_mode' => ['label' => 'PayPal mode (sandbox/live)', 'type' => 'text', 'default' => 'sandbox'],
+            ],
+            'PayPal' => [
+                'paypal_enabled' => ['label' => 'PayPal status', 'type' => 'select', 'options' => ['no' => 'Disabled', 'yes' => 'Enabled'], 'default' => 'no'],
+                'paypal_mode' => ['label' => 'PayPal environment', 'type' => 'select', 'options' => ['sandbox' => 'Sandbox (testing)', 'live' => 'Live'], 'default' => 'sandbox'],
                 'paypal_client_id' => ['label' => 'PayPal client ID', 'type' => 'text', 'default' => ''],
                 'paypal_client_secret' => ['label' => 'PayPal client secret', 'type' => 'text', 'default' => ''],
-                'razorpay_enabled' => ['label' => 'Enable Razorpay (yes/no)', 'type' => 'text', 'default' => 'no'],
+            ],
+            'Razorpay' => [
+                'razorpay_enabled' => ['label' => 'Razorpay status', 'type' => 'select', 'options' => ['no' => 'Disabled', 'yes' => 'Enabled'], 'default' => 'no'],
                 'razorpay_key_id' => ['label' => 'Razorpay key ID', 'type' => 'text', 'default' => ''],
                 'razorpay_key_secret' => ['label' => 'Razorpay key secret', 'type' => 'text', 'default' => ''],
                 'razorpay_webhook_secret' => ['label' => 'Razorpay webhook secret', 'type' => 'text', 'default' => ''],
+            ],
+            'Bank Transfer' => [
                 'bank_name' => ['label' => 'Bank name', 'type' => 'text', 'default' => ''],
                 'bank_account_name' => ['label' => 'Account holder', 'type' => 'text', 'default' => ''],
                 'bank_account_number' => ['label' => 'Account number', 'type' => 'text', 'default' => ''],
@@ -83,6 +87,8 @@ class SiteSettings
                 'bank_swift' => ['label' => 'SWIFT code', 'type' => 'text', 'default' => ''],
                 'bank_instructions' => ['label' => 'Bank transfer instructions', 'type' => 'textarea', 'default' => ''],
                 'payment_qr' => ['label' => 'Payment QR image', 'type' => 'image', 'default' => ''],
+            ],
+            'Payment Instructions' => [
                 'payment_instructions' => ['label' => 'Payment instructions', 'type' => 'textarea', 'default' => 'Include your manuscript ID and name in the payment reference.'],
             ],
         ];

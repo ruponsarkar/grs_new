@@ -100,6 +100,10 @@ class IndexController extends Controller
     function authorGuidlines(){
         return $this->editablePolicyPage('author');
     }
+
+    function submissionGuidelines(){
+        return $this->editablePolicyPage('submission');
+    }
     
     function editorsGuidlines(){
         return $this->editablePolicyPage('editor');

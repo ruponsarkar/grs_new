@@ -11,6 +11,11 @@
     'Homepage Sections' => 'fa-home',
     'Branding & Footer' => 'fa-copyright',
     'Payments' => 'fa-credit-card',
+    'Payment Amounts' => 'fa-money-bill-wave',
+    'PayPal' => 'fa-credit-card',
+    'Razorpay' => 'fa-credit-card',
+    'Bank Transfer' => 'fa-university',
+    'Payment Instructions' => 'fa-info-circle',
   ];
 @endphp
 
@@ -56,7 +61,7 @@
               @foreach ($fields as $key => $def)
                 @php
                   $saved = \App\Support\SiteSettings::all()[$key] ?? '';
-                  $value = old($key, $saved);
+                  $value = old($key, $saved !== '' ? $saved : $def['default']);
                   $wide = in_array($def['type'], ['textarea', 'image']);
                 @endphp
                 <div class="{{ $wide ? 'col-12' : 'col-md-6' }}">
@@ -73,6 +78,12 @@
                         @endif
                       </div>
                     </div>
+                  @elseif ($def['type'] === 'select')
+                    <select class="form-select" id="{{ $key }}" name="{{ $key }}">
+                      @foreach ($def['options'] as $optionValue => $optionLabel)
+                        <option value="{{ $optionValue }}" {{ (string) $value === (string) $optionValue ? 'selected' : '' }}>{{ $optionLabel }}</option>
+                      @endforeach
+                    </select>
                   @elseif ($def['type'] === 'textarea')
                     <textarea class="form-control" id="{{ $key }}" name="{{ $key }}" rows="{{ strlen($def['default']) > 120 ? 3 : 2 }}" placeholder="{{ $def['default'] }}">{{ $value }}</textarea>
                   @else

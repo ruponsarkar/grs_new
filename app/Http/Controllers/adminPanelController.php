@@ -1074,7 +1074,8 @@ class adminPanelController extends Controller
         return [
             'about'   => ['About Us', 'about'],
             'contact' => ['Contact Us', 'contactUs'],
-            'author'  => ['Submission Guidelines', 'submission-guidelines'],
+            'author'  => ['Author Guidelines', 'authorGuidlines'],
+            'submission' => ['Submission Guidelines', 'submission-guidelines'],
             'editor'  => ['Editor Guidelines', 'editorsGuidlines'],
             'reviewer'=> ['Reviewer Guidelines', 'reviewersGuidlines'],
             'PeerReviewPolicy' => ['Peer Review Process', 'peer-review-process'],

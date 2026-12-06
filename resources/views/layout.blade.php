@@ -97,9 +97,10 @@
                     <li><a class="{{ request()->is('payment') ? 'active' : '' }}" href="{{ url('payment') }}">Payment</a></li>
                     <li><a class="{{ request()->is('contactUs') ? 'active' : '' }}" href="{{ url('contactUs') }}">Contact Us</a></li>
                     <li class="grs-dropdown">
-                        <a class="{{ request()->is('authorGuidlines', 'peer-review-process', 'article-processing-charges', 'copyright-policy', 'OpenAccessPolicy') ? 'active' : '' }}" href="{{ url('authorGuidlines') }}">For Authors <i class="bi bi-chevron-down"></i></a>
+                        <a class="{{ request()->is('authorGuidlines', 'submission-guidelines', 'peer-review-process', 'article-processing-charges', 'copyright-policy', 'OpenAccessPolicy') ? 'active' : '' }}" href="{{ url('authorGuidlines') }}">For Authors <i class="bi bi-chevron-down"></i></a>
                         <ul>
                             <li><a href="{{ url('authorGuidlines') }}">Author Guidelines</a></li>
+                            <li><a href="{{ url('submission-guidelines') }}">Submission Guidelines</a></li>
                             <li><a href="{{ url('peer-review-process') }}">Peer Review Process</a></li>
                             <li><a href="{{ url('article-processing-charges') }}">Article Processing Charges</a></li>
                             <li><a href="{{ url('copyright-policy') }}">Copyright Policy</a></li>
@@ -186,6 +187,7 @@
                     <h5>For Authors</h5>
                     <ul>
                         <li><a href="{{ url('authorGuidlines') }}">Author Guidelines</a></li>
+                        <li><a href="{{ url('submission-guidelines') }}">Submission Guidelines</a></li>
                         <li><a href="{{ url('PeerReviewPolicy') }}">Peer Review</a></li>
                         <li><a href="{{ url('OpenAccessPolicy') }}">Open Access</a></li>
                         <li><a href="{{ url('ProcessingFee') }}">Publication Fee</a></li>
