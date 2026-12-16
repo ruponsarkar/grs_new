@@ -6,6 +6,7 @@ use App\Support\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class PayPalController extends Controller
 {
@@ -34,6 +35,18 @@ class PayPalController extends Controller
         return ['payer_name' => $request->input('name'), 'payer_email' => $request->input('email'), 'manuscript_id' => $request->input('manuscript_id')];
     }
 
+    /** Log why PayPal rejected a request, without payer details or credentials. */
+    private function logPaypalError($step, $response, array $context = [])
+    {
+        Log::error('PayPal ' . $step . ' failed', $context + [
+            'http_status' => $response->status(),
+            'error' => $response->json('name') ?? $response->json('error'),
+            'message' => $response->json('message') ?? $response->json('error_description'),
+            'details' => $response->json('details'),
+            'debug_id' => $response->json('debug_id') ?? $response->header('Paypal-Debug-Id'),
+        ]);
+    }
+
     private function paypalToken()
     {
         abort_unless($this->enabled('paypal_enabled'), 404);
@@ -43,6 +56,7 @@ class PayPalController extends Controller
         $secret = SiteSettings::secureValue('paypal_client_secret');
         abort_if(!$id || !$secret, 503, 'PayPal is not configured.');
         $response = Http::withBasicAuth($id, $secret)->asForm()->post($base . '/v1/oauth2/token', ['grant_type' => 'client_credentials']);
+        if (!$response->successful() || !$response->json('access_token')) $this->logPaypalError('authentication', $response, ['mode' => $mode]);
         abort_unless($response->successful() && $response->json('access_token'), 502, 'Could not connect to PayPal.');
         return [$base, $response->json('access_token')];
     }
@@ -57,6 +71,7 @@ class PayPalController extends Controller
             'intent' => 'CAPTURE',
             'purchase_units' => [['custom_id' => $payer['manuscript_id'], 'amount' => ['currency_code' => 'USD', 'value' => number_format($amount, 2, '.', '')]]],
         ]);
+        if (!$response->successful() || !$response->json('id')) $this->logPaypalError('order creation', $response, ['amount' => $amount]);
         abort_unless($response->successful() && $response->json('id'), 502, 'Could not create PayPal order.');
         DB::table('payments')->insert(array_merge($payer, ['provider' => 'paypal', 'order_id' => $response->json('id'), 'amount' => $amount, 'currency' => 'USD', 'status' => 'created', 'data' => $response->body(), 'created_at' => now(), 'updated_at' => now()]));
         return response()->json(['id' => $response->json('id')]);
@@ -69,13 +84,16 @@ class PayPalController extends Controller
         abort_unless($payment, 404);
         if ($payment->status === 'COMPLETED') return response()->json(['success' => true]);
         [$base, $token] = $this->paypalToken();
-        $response = Http::withToken($token)->withHeaders(['PayPal-Request-Id' => 'capture-' . $request->orderID])->post($base . '/v2/checkout/orders/' . rawurlencode($request->orderID) . '/capture');
+        // PayPal needs a JSON object here; post() without data sends "[]", which it rejects as MALFORMED_REQUEST_JSON.
+        $response = Http::withToken($token)->withHeaders(['PayPal-Request-Id' => 'capture-' . $request->orderID])->withBody('{}', 'application/json')->post($base . '/v2/checkout/orders/' . rawurlencode($request->orderID) . '/capture');
         $status = $response->json('status');
+        if ($status !== 'COMPLETED') $this->logPaypalError('capture', $response, ['order_id' => $request->orderID, 'order_status' => $status]);
+        $payerName = trim($response->json('payer.name.given_name', '') . ' ' . $response->json('payer.name.surname', ''));
         DB::table('payments')->where('id', $payment->id)->update([
             'status' => $status === 'COMPLETED' ? 'COMPLETED' : 'FAILED',
             'payment_id' => $response->json('purchase_units.0.payments.captures.0.id'),
-            'payer_name' => trim($response->json('payer.name.given_name', '') . ' ' . $response->json('payer.name.surname', '')),
-            'payer_email' => $response->json('payer.email_address'), 'data' => $response->body(), 'updated_at' => now(),
+            'payer_name' => $payerName ?: $payment->payer_name,
+            'payer_email' => $response->json('payer.email_address') ?: $payment->payer_email, 'data' => $response->body(), 'updated_at' => now(),
         ]);
         return response()->json(['success' => $status === 'COMPLETED', 'message' => $status === 'COMPLETED' ? 'Payment captured.' : 'PayPal capture failed.'], $status === 'COMPLETED' ? 200 : 422);
     }

@@ -66,14 +66,70 @@ const razorpayCurrency = document.getElementById('razorpay-currency');
 const razorpayAmount = document.getElementById('razorpay-amount');
 function refreshRazorpayAmounts(){ if(!razorpayCurrency || !razorpayAmount) return; const currency=razorpayCurrency.value; razorpayAmount.innerHTML='<option value="">Select amount</option>'; (paymentAmounts[currency]||[]).forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=currency==='USD'?'$'+value+' USD':'₹'+value+' INR';razorpayAmount.appendChild(option);}); }
 if (razorpayCurrency) { razorpayCurrency.addEventListener('change', refreshRazorpayAmounts); refreshRazorpayAmounts(); }
+async function postPayment(url, body) {
+  let response;
+  try {
+    response = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}'}, body: JSON.stringify(body)});
+  } catch (e) { throw new Error('Could not reach the payment server.'); }
+  const result = await response.json().catch(() => null);
+  if (response.status === 419) throw new Error('This page has expired. Please refresh it and try again.');
+  if (!response.ok || !result || result.success === false) throw new Error((result && result.message) || 'The payment could not be processed.');
+  return result;
+}
 function checkoutData(currency, amountSelect){if(!amountSelect || !amountSelect.value){alert('Select a payment amount first.');throw new Error('Amount required');}return {amount:amountSelect.value,currency,name:document.getElementById('payer-name').value,email:document.getElementById('payer-email').value,manuscript_id:document.getElementById('manuscript-id').value,_token:'{{ csrf_token() }}'};}
 </script>
 @if ($paypal)
 <script src="https://www.paypal.com/sdk/js?client-id={{ urlencode($S::secureValue('paypal_client_id')) }}&currency=USD"></script>
-<script>paypal.Buttons({createOrder:async()=>{const r=await fetch('{{ route('paypal.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData('USD',document.getElementById('paypal-amount')))});const d=await r.json();if(!r.ok)throw new Error(d.message||'Could not start PayPal checkout');return d.id;},onApprove:async data=>{const r=await fetch('{{ route('paypal.capture') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify({orderID:data.orderID})});const d=await r.json();if(!r.ok||!d.success){alert(d.message||'Payment could not be confirmed.');return;}window.location='{{ route('paypal.success') }}';}}).render('#paypal-button-container');</script>
+<script>
+let paypalError = '';
+if (window.paypal) {
+  paypal.Buttons({
+    createOrder: async () => {
+      paypalError = '';
+      try {
+        const order = await postPayment('{{ route('paypal.order') }}', checkoutData('USD', document.getElementById('paypal-amount')));
+        return order.id;
+      } catch (e) { paypalError = e.message; throw e; }
+    },
+    onApprove: async data => {
+      try {
+        await postPayment('{{ route('paypal.capture') }}', {orderID: data.orderID});
+      } catch (e) {
+        alert(e.message + ' Please contact us before paying again. PayPal order ID: ' + data.orderID);
+        return;
+      }
+      window.location = '{{ route('paypal.success') }}';
+    },
+    onError: () => {
+      // checkoutData() has already told the customer to select an amount.
+      if (paypalError !== 'Amount required') alert(paypalError || 'PayPal checkout could not be completed. Please try again or contact us.');
+      paypalError = '';
+    }
+  }).render('#paypal-button-container');
+} else {
+  document.getElementById('paypal-button-container').textContent = 'PayPal could not be loaded. Please refresh the page or contact us.';
+}
+</script>
 @endif
 @if ($razorpay)
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script>document.getElementById('razorpay-pay').addEventListener('click',async()=>{let orderResponse,order;try{orderResponse=await fetch('{{ route('razorpay.order') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(checkoutData(razorpayCurrency.value,razorpayAmount))});order=await orderResponse.json();if(!orderResponse.ok)throw new Error(order.message||'Could not start Razorpay checkout');}catch(e){alert(e.message);return;}const rzp=new Razorpay({key:order.key,amount:order.amount,currency:order.currency,order_id:order.order_id,name:'GRS Publisher',handler:async response=>{const verify=await fetch('{{ route('razorpay.verify') }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'{{ csrf_token() }}'},body:JSON.stringify(response)});const result=await verify.json();if(result.success)window.location='{{ route('paypal.success') }}';else alert(result.message||'Payment could not be verified.');}});rzp.open();});</script>
+<script>
+document.getElementById('razorpay-pay').addEventListener('click', async () => {
+  let order;
+  try {
+    order = await postPayment('{{ route('razorpay.order') }}', checkoutData(razorpayCurrency.value, razorpayAmount));
+  } catch (e) { if (e.message !== 'Amount required') alert(e.message); return; }
+  const rzp = new Razorpay({key: order.key, amount: order.amount, currency: order.currency, order_id: order.order_id, name: 'GRS Publisher', handler: async response => {
+    try {
+      await postPayment('{{ route('razorpay.verify') }}', response);
+    } catch (e) {
+      alert(e.message + ' Please contact us before paying again. Razorpay payment ID: ' + response.razorpay_payment_id);
+      return;
+    }
+    window.location = '{{ route('paypal.success') }}';
+  }});
+  rzp.open();
+});
+</script>
 @endif
 @endsection
